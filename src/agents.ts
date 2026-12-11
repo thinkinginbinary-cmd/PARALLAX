@@ -61,7 +61,11 @@ export function train(def: Experiment, episodes = 160): Agent {
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const table = new Map<string, number[]>();
   function values(v: View) {
-    const key = JSON.stringify([v.prompt, v.worlds, v.actions]);
+    const key = JSON.stringify([
+      v.prompt,
+      v.worlds.map((w) => JSON.stringify(w)).sort(),
+      v.actions,
+    ]);
     if (!table.has(key))
       table.set(
         key,
