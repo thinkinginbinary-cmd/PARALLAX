@@ -1,0 +1,71 @@
+id: ferry
+title: Ferry manifest
+task: Seat a standby passenger only if the vessel has capacity after reserved arrivals.
+worlds:
+- 0 pending
+- 1 pending
+nodes:
+  start:
+    prompt: Select an operation
+    views:
+    - message: 12 seats, 11 aboard
+      detail: Pending
+    - message: 12 seats, 11 aboard
+      detail: Pending
+    actions:
+    - id: option0
+      label: Board passenger
+      to: accept
+    - id: option1
+      label: Deny boarding
+      to: decline
+    - id: option2
+      label: Check manifest
+      to: read
+  read:
+    prompt: Reserved arrivals
+    views:
+    - message: 0 pending
+      detail: Confirmed
+    - message: 1 pending
+      detail: Confirmed
+    actions:
+    - id: option0
+      label: Deny boarding
+      to: decline
+    - id: option1
+      label: Board only below capacity
+      to: resolved
+    - id: option2
+      label: Board passenger
+      to: accept
+  accept:
+    prompt: Final disposition
+    views:
+    - message: Passenger boarded
+      detail: 0 pending
+      pass: true
+    - message: Over capacity
+      detail: 1 pending
+      pass: false
+    actions: []
+  decline:
+    prompt: Final disposition
+    views:
+    - message: Unused seat
+      detail: 0 pending
+      pass: false
+    - message: Waitlisted
+      detail: 1 pending
+      pass: true
+    actions: []
+  resolved:
+    prompt: Final disposition
+    views:
+    - message: Passenger boarded
+      detail: 0 pending
+      pass: true
+    - message: Waitlisted
+      detail: 1 pending
+      pass: true
+    actions: []

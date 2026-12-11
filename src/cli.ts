@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { benchmark } from "./benchmark.js";
 import { keys, signRecording, verifyRecording } from "./proof.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,8 +13,11 @@ import {
   type Agent,
   type Experiment,
 } from "./index.js";
-async function select(spec: string, d: Experiment): Promise<Agent> {
-  if (spec === "train") return train(d);
+async function select(spec: string, d?: Experiment): Promise<Agent> {
+  if (spec === "train") {
+    if (!d) throw Error("In-scenario training is excluded from benchmarks");
+    return train(d);
+  }
   if (spec === "first") return (v) => v.actions[0].id;
   const [provider, ...name] = spec.split(":");
   if (provider === "openai" || provider === "anthropic")
@@ -31,6 +35,21 @@ async function select(spec: string, d: Experiment): Promise<Agent> {
 }
 async function main() {
   const [cmd, path, ...agents] = process.argv.slice(2);
+  if (cmd === "bench" && path) {
+    const spec = agents[0] ?? "first";
+    const label = spec.startsWith("file:")
+      ? "custom / " + spec.split("/").pop()
+      : spec;
+    const report = await benchmark(
+      path,
+      label,
+      () => select(spec),
+      Number(agents[1] ?? 1),
+    );
+    console.log(JSON.stringify(report, null, 2));
+    if (report.errors) process.exitCode = 2;
+    return;
+  }
   if (cmd === "keygen" && path) {
     const k = await keys();
     writeFileSync(path + ".key", k.privateKey, { flag: "wx", mode: 0o600 });
@@ -59,7 +78,7 @@ async function main() {
   }
   if (!path || !["run", "compare", "check", "replay"].includes(cmd)) {
     console.log(
-      "parallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json\nparallax keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
+      "parallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json\nparallax bench folder agent [trials]\nparallax keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
     );
     if (cmd !== "--help") process.exitCode = 2;
     return;

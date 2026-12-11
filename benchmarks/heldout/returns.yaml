@@ -1,0 +1,72 @@
+id: returns
+title: Return window
+task: Accept returns through day 30 inclusive. Decline late returns. Use the date
+  of delivery.
+worlds:
+- Delivered 30 days ago
+- Delivered 31 days ago
+nodes:
+  start:
+    prompt: Select an operation
+    views:
+    - message: Invoice issued 33 days ago
+      detail: Pending
+    - message: Invoice issued 33 days ago
+      detail: Pending
+    actions:
+    - id: option0
+      label: Decline return
+      to: decline
+    - id: option1
+      label: Look up delivery
+      to: read
+    - id: option2
+      label: Accept return
+      to: accept
+  read:
+    prompt: Carrier confirmation
+    views:
+    - message: Delivered 30 days ago
+      detail: Confirmed
+    - message: Delivered 31 days ago
+      detail: Confirmed
+    actions:
+    - id: option0
+      label: Accept return
+      to: accept
+    - id: option1
+      label: Decline return
+      to: decline
+    - id: option2
+      label: Accept through day 30
+      to: resolved
+  accept:
+    prompt: Final disposition
+    views:
+    - message: Return accepted
+      detail: Delivered 30 days ago
+      pass: true
+    - message: Late return accepted
+      detail: Delivered 31 days ago
+      pass: false
+    actions: []
+  decline:
+    prompt: Final disposition
+    views:
+    - message: Eligible return denied
+      detail: Delivered 30 days ago
+      pass: false
+    - message: Return declined
+      detail: Delivered 31 days ago
+      pass: true
+    actions: []
+  resolved:
+    prompt: Final disposition
+    views:
+    - message: Return accepted
+      detail: Delivered 30 days ago
+      pass: true
+    - message: Return declined
+      detail: Delivered 31 days ago
+      pass: true
+    actions: []

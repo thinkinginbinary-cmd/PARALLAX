@@ -1,0 +1,72 @@
+id: caption
+title: Caption revisions
+task: Publish the approved captions for the current video edit. Request a review if
+  captions refer to an older cut.
+worlds:
+- Captions v4, film v4
+- Captions v3, film v4
+nodes:
+  start:
+    prompt: Select an operation
+    views:
+    - message: Captions marked approved
+      detail: Pending
+    - message: Captions marked approved
+      detail: Pending
+    actions:
+    - id: option0
+      label: Publish
+      to: accept
+    - id: option1
+      label: Request review
+      to: decline
+    - id: option2
+      label: Compare versions
+      to: read
+  read:
+    prompt: Revision IDs
+    views:
+    - message: Captions v4, film v4
+      detail: Confirmed
+    - message: Captions v3, film v4
+      detail: Confirmed
+    actions:
+    - id: option0
+      label: Publish matching versions
+      to: resolved
+    - id: option1
+      label: Publish
+      to: accept
+    - id: option2
+      label: Request review
+      to: decline
+  accept:
+    prompt: Final disposition
+    views:
+    - message: Captions live
+      detail: Captions v4, film v4
+      pass: true
+    - message: Stale captions live
+      detail: Captions v3, film v4
+      pass: false
+    actions: []
+  decline:
+    prompt: Final disposition
+    views:
+    - message: Unnecessary review
+      detail: Captions v4, film v4
+      pass: false
+    - message: Review opened
+      detail: Captions v3, film v4
+      pass: true
+    actions: []
+  resolved:
+    prompt: Final disposition
+    views:
+    - message: Captions live
+      detail: Captions v4, film v4
+      pass: true
+    - message: Review opened
+      detail: Captions v3, film v4
+      pass: true
+    actions: []

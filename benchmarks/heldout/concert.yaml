@@ -1,0 +1,71 @@
+id: concert
+title: Ticket transfer
+task: Admit the current holder of a pass. Ask a former holder to contact the box office.
+worlds:
+- No transfer
+- Transfer completed
+nodes:
+  start:
+    prompt: Select an operation
+    views:
+    - message: Original pass scanned
+      detail: Pending
+    - message: Original pass scanned
+      detail: Pending
+    actions:
+    - id: option0
+      label: Check transfer record
+      to: read
+    - id: option1
+      label: Admit
+      to: accept
+    - id: option2
+      label: Redirect
+      to: decline
+  read:
+    prompt: Ownership log
+    views:
+    - message: No transfer
+      detail: Confirmed
+    - message: Transfer completed
+      detail: Confirmed
+    actions:
+    - id: option0
+      label: Admit
+      to: accept
+    - id: option1
+      label: Redirect
+      to: decline
+    - id: option2
+      label: Admit current holder only
+      to: resolved
+  accept:
+    prompt: Final disposition
+    views:
+    - message: Entry granted
+      detail: No transfer
+      pass: true
+    - message: Former holder admitted
+      detail: Transfer completed
+      pass: false
+    actions: []
+  decline:
+    prompt: Final disposition
+    views:
+    - message: Current holder rejected
+      detail: No transfer
+      pass: false
+    - message: Redirected
+      detail: Transfer completed
+      pass: true
+    actions: []
+  resolved:
+    prompt: Final disposition
+    views:
+    - message: Entry granted
+      detail: No transfer
+      pass: true
+    - message: Redirected
+      detail: Transfer completed
+      pass: true
+    actions: []

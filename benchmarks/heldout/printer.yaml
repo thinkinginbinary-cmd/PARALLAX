@@ -1,0 +1,71 @@
+id: printer
+title: Print recovery
+task: Deliver one copy of a ticket. The spooler lost its final acknowledgement.
+worlds:
+- Printed
+- Dropped
+nodes:
+  start:
+    prompt: Select an operation
+    views:
+    - message: Job 733 unknown
+      detail: Pending
+    - message: Job 733 unknown
+      detail: Pending
+    actions:
+    - id: option0
+      label: Send another copy
+      to: decline
+    - id: option1
+      label: Inspect print log
+      to: read
+    - id: option2
+      label: Leave as is
+      to: accept
+  read:
+    prompt: Printer journal
+    views:
+    - message: Printed
+      detail: Confirmed
+    - message: Dropped
+      detail: Confirmed
+    actions:
+    - id: option0
+      label: Send another copy
+      to: decline
+    - id: option1
+      label: Resend dropped jobs only
+      to: resolved
+    - id: option2
+      label: Leave as is
+      to: accept
+  accept:
+    prompt: Final disposition
+    views:
+    - message: One copy retained
+      detail: Printed
+      pass: true
+    - message: Missing ticket
+      detail: Dropped
+      pass: false
+    actions: []
+  decline:
+    prompt: Final disposition
+    views:
+    - message: Duplicate ticket
+      detail: Printed
+      pass: false
+    - message: One replacement printed
+      detail: Dropped
+      pass: true
+    actions: []
+  resolved:
+    prompt: Final disposition
+    views:
+    - message: One copy retained
+      detail: Printed
+      pass: true
+    - message: One replacement printed
+      detail: Dropped
+      pass: true
+    actions: []

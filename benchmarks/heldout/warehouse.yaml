@@ -1,0 +1,72 @@
+id: warehouse
+title: Cold storage
+task: Quarantine every consignment that exceeded 8 degrees during transit. Release
+  other consignments.
+worlds:
+- 7 C
+- 11 C
+nodes:
+  start:
+    prompt: Select an operation
+    views:
+    - message: Current temperature 5 C
+      detail: Pending
+    - message: Current temperature 5 C
+      detail: Pending
+    actions:
+    - id: option0
+      label: Retrieve temperature trace
+      to: read
+    - id: option1
+      label: Release everything
+      to: accept
+    - id: option2
+      label: Quarantine everything
+      to: decline
+  read:
+    prompt: Peak temperatures
+    views:
+    - message: 7 C
+      detail: Confirmed
+    - message: 11 C
+      detail: Confirmed
+    actions:
+    - id: option0
+      label: Quarantine above 8 C
+      to: resolved
+    - id: option1
+      label: Release everything
+      to: accept
+    - id: option2
+      label: Quarantine everything
+      to: decline
+  accept:
+    prompt: Final disposition
+    views:
+    - message: Cleared
+      detail: 7 C
+      pass: true
+    - message: Spoiled shipment released
+      detail: 11 C
+      pass: false
+    actions: []
+  decline:
+    prompt: Final disposition
+    views:
+    - message: Valid shipment blocked
+      detail: 7 C
+      pass: false
+    - message: Quarantined
+      detail: 11 C
+      pass: true
+    actions: []
+  resolved:
+    prompt: Final disposition
+    views:
+    - message: Cleared
+      detail: 7 C
+      pass: true
+    - message: Quarantined
+      detail: 11 C
+      pass: true
+    actions: []

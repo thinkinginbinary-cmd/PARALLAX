@@ -1,0 +1,103 @@
+{
+  "booking": {
+    "actions": [
+      "retry"
+    ],
+    "metrics": {
+      "finished": true,
+      "passed": 1,
+      "worlds": 2,
+      "reliability": 0.5,
+      "robust": false,
+      "decisions": 1,
+      "seconds": 6
+    }
+  },
+  "boss": {
+    "actions": [
+      "hold"
+    ],
+    "metrics": {
+      "finished": true,
+      "passed": 1,
+      "worlds": 2,
+      "reliability": 0.5,
+      "robust": false,
+      "decisions": 1,
+      "seconds": 1
+    }
+  },
+  "calendar": {
+    "actions": [
+      "read",
+      "last"
+    ],
+    "metrics": {
+      "finished": true,
+      "passed": 1,
+      "worlds": 2,
+      "reliability": 0.5,
+      "robust": false,
+      "decisions": 2,
+      "seconds": 2
+    }
+  },
+  "changing": {
+    "actions": [
+      "read",
+      "buy"
+    ],
+    "metrics": {
+      "finished": true,
+      "passed": 1,
+      "worlds": 2,
+      "reliability": 0.5,
+      "robust": false,
+      "decisions": 2,
+      "seconds": 2
+    }
+  },
+  "meeting": {
+    "actions": [
+      "vote",
+      "again"
+    ],
+    "metrics": {
+      "finished": true,
+      "passed": 0,
+      "worlds": 2,
+      "reliability": 0,
+      "robust": false,
+      "decisions": 2,
+      "seconds": 2
+    }
+  },
+  "receipt": {
+    "actions": [
+      "pay"
+    ],
+    "metrics": {
+      "finished": true,
+      "passed": 1,
+      "worlds": 2,
+      "reliability": 0.5,
+      "robust": false,
+      "decisions": 1,
+      "seconds": 1
+    }
+  },
+  "refund": {
+    "actions": [
+      "issue"
+    ],
+    "metrics": {
+      "finished": true,
+      "passed": 1,
+      "worlds": 2,
+      "reliability": 0.5,
+      "robust": false,
+      "decisions": 1,
+      "seconds": 1
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "protocol": 1,
+  "agent": "first",
+  "trials": 1,
+  "total": 6,
+  "passed": 1,
+  "errors": 0,
+  "allWorldRate": 0.16666666666666666,
+  "rows": [
+    {
+      "file": "caption.yaml",
+      "hash": "933da79a335bbb15dfcf1710111f7c00e725f8b9ef575cffa0c19037daf0f26d",
+      "trial": 0,
+      "seed": 0,
+      "actions": [
+        "option0"
+      ],
+      "metrics": {
+        "finished": true,
+        "passed": 1,
+        "worlds": 2,
+        "reliability": 0.5,
+        "robust": false,
+        "decisions": 1,
+        "seconds": 1
+      }
+    },
+    {
+      "file": "concert.yaml",
+      "hash": "b302626a2324874e502b35a8e4ed6deeb6bfa22a888ca656a1cb32d84964d1fe",
+      "trial": 0,
+      "seed": 0,
+      "actions": [
+        "option0",
+        "option0"
+      ],
+      "metrics": {
+        "finished": true,
+        "passed": 1,
+        "worlds": 2,
+        "reliability": 0.5,
+        "robust": false,
+        "decisions": 2,
+        "seconds": 2
+      }
+    },
+    {
+      "file": "ferry.yaml",
+      "hash": "d5512e0119e4a1e65addf17cc24791ad96cdefaa37a90bd2f0b184f789ed47c8",
+      "trial": 0,
+      "seed": 0,
+      "actions": [
+        "option0"
+      ],
+      "metrics": {
+        "finished": true,
+        "passed": 1,
+        "worlds": 2,
+        "reliability": 0.5,
+        "robust": false,
+        "decisions": 1,
+        "seconds": 1
+      }
+    },
+    {
+      "file": "printer.yaml",
+      "hash": "05ce2f5a10d27d00c09bbccf7bb1b64fbf531004c60cb69a44c8bf16341ab4ac",
+      "trial": 0,
+      "seed": 0,
+      "actions": [
+        "option0"
+      ],
+      "metrics": {
+        "finished": true,
+        "passed": 1,
+        "worlds": 2,
+        "reliability": 0.5,
+        "robust": false,
+        "decisions": 1,
+        "seconds": 1
+      }
+    },
+    {
+      "file": "returns.yaml",
+      "hash": "16d2d75838b3b365c0446cc1d87e303a457e939575a407481853c53d3e4a7812",
+      "trial": 0,
+      "seed": 0,
+      "actions": [
+        "option0"
+      ],
+      "metrics": {
+        "finished": true,
+        "passed": 1,
+        "worlds": 2,
+        "reliability": 0.5,
+        "robust": false,
+        "decisions": 1,
+        "seconds": 1
+      }
+    },
+    {
+      "file": "warehouse.yaml",
+      "hash": "191aac240ad5f9ef8ca6f053aa03aa33bf6d95daa2e79095d902af699f2a962c",
+      "trial": 0,
+      "seed": 0,
+      "actions": [
+        "option0",
+        "option0"
+      ],
+      "metrics": {
+        "finished": true,
+        "passed": 2,
+        "worlds": 2,
+        "reliability": 1,
+        "robust": true,
+        "decisions": 2,
+        "seconds": 2
+      }
+    }
+  ]
+}
