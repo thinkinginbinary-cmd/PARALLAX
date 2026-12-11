@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { serve } from "./local.js";
 import { benchmark } from "./benchmark.js";
 import { keys, signRecording, verifyRecording } from "./proof.js";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -35,6 +36,25 @@ async function select(spec: string, d?: Experiment): Promise<Agent> {
 }
 async function main() {
   const [cmd, path, ...agents] = process.argv.slice(2);
+  if (cmd === "serve" && path) {
+    const limit = Number(agents[0] ?? 12);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100)
+      throw Error("Use 1–100 calls");
+    const label = path.startsWith("file:") ? "Local agent" : path;
+    const app = serve(await select(path), label, limit);
+    app.listen(0, "127.0.0.1", () => {
+      const addr = app.address();
+      if (addr && typeof addr !== "string")
+        console.log(
+          "PARALLAX http://127.0.0.1:" +
+            addr.port +
+            " · " +
+            limit +
+            " decisions",
+        );
+    });
+    return;
+  }
   if (cmd === "bench" && path) {
     const spec = agents[0] ?? "first";
     const label = spec.startsWith("file:")
@@ -78,7 +98,7 @@ async function main() {
   }
   if (!path || !["run", "compare", "check", "replay"].includes(cmd)) {
     console.log(
-      "parallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json\nparallax bench folder agent [trials]\nparallax keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
+      "parallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json\nparallax serve agent [call-budget]\nparallax bench folder agent [trials]\nparallax keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
     );
     if (cmd !== "--help") process.exitCode = 2;
     return;
