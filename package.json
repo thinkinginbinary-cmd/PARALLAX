@@ -1,6 +1,6 @@
 {
   "name": "parallax-lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Counterfactual reliability experiments for agents",
   "main": "./dist/index.js",
   "directories": {
@@ -12,9 +12,19 @@
     "build": "tsc && node build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "browser": "node tests/browser.mjs",
-    "demo": "node dist/cli.js run experiments/booking.yaml train"
+    "demo": "node dist/cli.js run experiments/booking.yaml train",
+    "test:package": "node tests/package.mjs",
+    "smoke": "node tests/provider-smoke.mjs",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test && npm run test:package"
   },
-  "keywords": [],
+  "keywords": [
+    "agent-evaluation",
+    "simulation",
+    "replay",
+    "benchmark",
+    "typescript"
+  ],
   "author": "",
   "license": "MIT",
   "type": "module",
@@ -40,6 +50,14 @@
   "files": [
     "dist",
     "experiments",
-    "examples"
-  ]
+    "examples",
+    "public",
+    "benchmarks",
+    "docs/*.md"
+  ],
+  "homepage": "https://parallax-booking-lab-73.raheel-4364.chatgpt.site",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thinkinginbinary-cmd/PARALLAX.git"
+  }
 }
