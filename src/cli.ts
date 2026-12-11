@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { keys, signRecording, verifyRecording } from "./proof.js";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -30,9 +31,35 @@ async function select(spec: string, d: Experiment): Promise<Agent> {
 }
 async function main() {
   const [cmd, path, ...agents] = process.argv.slice(2);
+  if (cmd === "keygen" && path) {
+    const k = await keys();
+    writeFileSync(path + ".key", k.privateKey, { flag: "wx", mode: 0o600 });
+    writeFileSync(path + ".pub", k.publicKey, { flag: "wx" });
+    console.log("Public key " + k.publicKey);
+    return;
+  }
+  if ((cmd === "sign" || cmd === "verify") && path && agents.length === 1) {
+    const input = JSON.parse(readFileSync(path, "utf8"));
+    const key = readFileSync(agents[0], "utf8").trim();
+    if (cmd === "sign")
+      console.log(JSON.stringify(await signRecording(input, key), null, 2));
+    else
+      console.log(
+        JSON.stringify(
+          {
+            verified: true,
+            key,
+            metrics: (await verifyRecording(input, key)).metrics(),
+          },
+          null,
+          2,
+        ),
+      );
+    return;
+  }
   if (!path || !["run", "compare", "check", "replay"].includes(cmd)) {
     console.log(
-      "parallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json",
+      "parallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json\nparallax keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
     );
     if (cmd !== "--help") process.exitCode = 2;
     return;

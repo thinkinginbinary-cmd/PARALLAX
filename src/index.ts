@@ -9,3 +9,4 @@ export function load(source: string) {
   return define(doc.toJS({ maxAliasCount: 0 }));
 }
 export * from "./agents.js";
+export * from "./proof.js";
