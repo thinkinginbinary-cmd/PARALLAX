@@ -1,0 +1,13 @@
+node_modules/
+dist/
+public/
+.env*
+*.key
+*.pem
+*.log
+.npmrc
+runs/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
