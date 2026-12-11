@@ -122,7 +122,11 @@ function choose(id) {
     start();
     return;
   }
-  if (pos !== result().checkpoint || active().name !== "Human") {
+  if (
+    pos !== result().checkpoint ||
+    active().name !== "Human" ||
+    active().imported
+  ) {
     runs.push({
       sim: result().fork(pos),
       name: "Human",
@@ -130,6 +134,10 @@ function choose(id) {
       at: pos,
     });
     current = runs.length - 1;
+  }
+  if (result().checkpoint >= 512) {
+    $("#error").textContent = "Recording full. Rewind or reset to continue.";
+    return;
   }
   result().step(id);
   pos++;
@@ -159,6 +167,52 @@ function play() {
     if (pos === result().checkpoint) stop();
   }, 1400);
 }
+function drawPaths() {
+  const tape = $("#paths");
+  tape.replaceChildren();
+  tape.hidden = runs.length < 2 || (arena && !compare && !result().metrics().finished);
+  if (tape.hidden) return;
+  runs.forEach((r, i) => {
+    const row = document.createElement("div");
+    const tag = document.createElement("span");
+    tag.textContent =
+      i +
+      1 +
+      " / " +
+      (r.ai
+        ? "Policy"
+        : r.parent
+          ? "Fork " + r.parent
+          : r.imported
+            ? "Import"
+            : "Run");
+    row.append(tag);
+    const trace = r.sim.fork(0);
+    const point = (k, label) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.setAttribute(
+        "aria-label",
+        "Run " + (i + 1) + ", checkpoint " + k + ", " + label,
+      );
+      b.setAttribute("aria-current", String(current === i && pos === k));
+      if (k === r.at) b.className = "fork";
+      b.onclick = () => {
+        stop();
+        current = i;
+        seek(k);
+      };
+      row.append(b);
+    };
+    point(0, "Start");
+    r.sim.observe().history.forEach((id, j) => {
+      const label = trace.observe().actions.find((a) => a.id === id).label;
+      trace.step(id);
+      point(j + 1, label);
+    });
+    tape.append(row);
+  });
+}
 function render() {
   const v = view(),
     end = !v.actions.length;
@@ -182,7 +236,7 @@ function render() {
           : "Failed"
         : same
           ? icon("hidden") + "State hidden"
-          : w.count !== undefined
+          : def.id === "booking" && w.count !== undefined
             ? w.count + " room" + (w.count === 1 ? "" : "s")
             : "Observed";
       return `<article data-state="${state}" class="${pos ? "changed" : ""}"><div class="top"><div class="universe">Universe ${side}</div><div class="status">${status}</div></div>
@@ -273,6 +327,7 @@ function render() {
     );
   }
   $("summary").textContent = "Event log (" + log.children.length + ")";
+  drawPaths();
   const area = $("#results");
   area.hidden = !compare;
   $("#compare").textContent = compare ? "Hide comparison" : "Compare runs";
@@ -359,7 +414,7 @@ $("#file").onchange = async (e) => {
     );
     if (index < 0) throw Error();
     if (def.id === r.experiment.id && seed === r.seed) {
-      runs.push({ sim: Simulation.replay(r), name: r.agent });
+      runs.push({ sim: Simulation.replay(r), name: r.agent, imported: true });
       compare = true;
       select(runs.length - 1);
     } else start(index, r);

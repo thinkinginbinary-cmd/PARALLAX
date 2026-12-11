@@ -672,3 +672,65 @@ button:disabled {
     margin: 0;
   }
 }
+#paths {
+  overflow: auto;
+  max-height: 210px;
+}
+#paths > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  padding: 6px 0;
+}
+#paths span {
+  width: 85px;
+  font: 12px var(--mono);
+}
+#paths button {
+  font: 13px var(--mono);
+  position: relative;
+  padding: 8px;
+  border: 1px solid var(--rule);
+}
+#paths button + button:before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  width: 14px;
+  height: 1px;
+  background: var(--ink);
+}
+#paths button.fork {
+  border-bottom: 3px solid var(--rust);
+}
+#paths button[aria-current="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    animation: mark 0.4s ease-out;
+  }
+  .plate path[stroke-width="4"] {
+    stroke-dasharray: 500;
+    animation: trace 0.65s ease-out;
+  }
+  @keyframes mark {
+    0%,
+    55% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 500;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}

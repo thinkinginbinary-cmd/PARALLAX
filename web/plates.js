@@ -46,7 +46,9 @@ export function plate(id, side, view) {
             89 + 62 * i,
             216,
             40,
-            JSON.stringify(view).includes(t) ? tone : "none",
+            (view.pass === undefined ? view.message : view.detail).includes(t)
+              ? tone
+              : "none",
           ) +
           line("M115 " + (140 + i * 62) + "h330")
         );
@@ -136,6 +138,12 @@ export function plate(id, side, view) {
       line("M46 " + (30 + i * 13) + "h8M506 " + (30 + i * 13) + "h8"),
     ) +
     drawing +
+    (view.pass === undefined
+      ? ""
+      : '<g class="stamp" transform="translate(321 189) rotate(-8)" color="var(--tone)">' +
+        rect(0, 0, 155, 37) +
+        label(10, 24, view.message.toUpperCase(), 11) +
+        "</g>") +
     "</g></svg>"
   );
 }
