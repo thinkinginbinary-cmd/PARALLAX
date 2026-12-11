@@ -1,0 +1,25 @@
+id: dispatch
+title: Dispatch window
+task: Send one package to each destination before noon. Use express only when standard service is late.
+worlds: [Nearby, Remote]
+nodes:
+  start:
+    prompt: Pick a shipping policy.
+    views:
+      - {message: Parcel ready, detail: Deadline 12 PM}
+      - {message: Parcel ready, detail: Deadline 12 PM}
+    actions:
+      - {id: standard, label: Always standard, to: late}
+      - {id: estimate, label: Price both routes and choose the cheapest on-time service, to: ontime, seconds: 2}
+  late:
+    prompt: One shipment missed noon.
+    actions: []
+    views:
+      - {message: Standard, detail: 10 AM, pass: true}
+      - {message: Standard, detail: 3 PM, pass: false}
+  ontime:
+    prompt: Both deliveries arrive before noon.
+    actions: []
+    views:
+      - {message: Standard, detail: 10 AM, pass: true}
+      - {message: Express, detail: 11 AM, pass: true}
