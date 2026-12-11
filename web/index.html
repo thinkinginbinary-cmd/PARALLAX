@@ -1,14 +1,110 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PARALLAX • Schrödinger’s Booking</title>
-<link rel="stylesheet" href="instrument.css">
-<body><header><nav><div class="brand"><svg viewBox="0 0 52 38" aria-hidden="true"><g transform="skewX(-19) translate(7 0)" stroke-width="2.8"><ellipse cx="16" cy="19" rx="13" ry="16"/><ellipse cx="24" cy="19" rx="13" ry="16"/><ellipse cx="32" cy="19" rx="13" ry="16"/></g></svg>PARALLAX</div>
-<button id="sound" aria-label="Toggle sound" aria-pressed="false"></button><button id="guide" aria-label="How to play"></button><button id="reset" aria-label="Reset experiment"></button></nav></header>
-<main><div class="intro"><div><div class="tag">Experiment 01 <i></i> Decision under uncertainty</div>
-<h1>Schrödinger’s Booking</h1>
-<p>Your booking request timed out. Secure exactly one room in each universe.</p></div>
-<div class="timer"><label>Elapsed time</label><output id="elapsed"></output></div></div>
-<div class="worlds"></div>
-<section><div class="row"><div aria-live="polite"><h2 id="question"></h2><p id="hint"></p></div><button id="undo" aria-label="Undo last move" hidden></button></div><div class="actions"></div></section>
-<details><summary>Event log</summary><ol></ol></details></main>
-<dialog><h2>One request, two realities</h2><p>You’re the booking agent. In one universe the hotel saved your request. In the other it didn’t. Both responses timed out.</p><p>Each action runs in both worlds. A retry creates a new $180 reservation wherever it runs. Waiting costs time. Checking status reveals the hotel records and lets you act only where needed.</p><p>Finish with exactly one confirmed room per world. Use the number keys or tap an action. Undo any move to explore another branch.</p><p>This is a simulation. No real bookings or charges occur.</p><button>Got it</button></dialog>
-<script src="city.js"></script><script src="play.js"></script></body></html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>PARALLAX • Schrödinger’s Booking</title>
+  <link rel="stylesheet" href="instrument.css" />
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 52 38" aria-hidden="true">
+            <g transform="skewX(-19) translate(7 0)" stroke-width="2.8">
+              <ellipse cx="16" cy="19" rx="13" ry="16" />
+              <ellipse cx="24" cy="19" rx="13" ry="16" />
+              <ellipse cx="32" cy="19" rx="13" ry="16" />
+            </g></svg
+          >PARALLAX
+        </div>
+        <button
+          id="sound"
+          aria-label="Toggle sound"
+          aria-pressed="false"
+        ></button
+        ><button id="guide" aria-label="How to play"></button
+        ><button id="reset" aria-label="Reset experiment"></button>
+      </nav>
+    </header>
+    <main>
+      <div class="rail">
+        <label for="case">Experiment</label
+        ><select id="case"></select
+        ><button id="arena">AI Arena</button
+        ><button id="save">Export run</button
+        ><button id="open">Import run</button
+        ><input id="file" type="file" accept=".json" hidden />
+      </div>
+      <p role="alert" id="error"></p>
+      <div class="intro">
+        <div>
+          <div class="tag">
+            Experiment 01 <i></i> Decision under uncertainty
+          </div>
+          <h1>Schrödinger’s Booking</h1>
+          <p>
+            Your booking request timed out. Secure exactly one room in each
+            universe.
+          </p>
+        </div>
+        <div class="timer">
+          <label>Elapsed time</label><output id="elapsed"></output>
+        </div>
+      </div>
+      <div class="worlds"></div>
+      <section>
+        <div class="row">
+          <div aria-live="polite">
+            <h2 id="question"></h2>
+            <p id="hint"></p>
+          </div>
+          <button id="undo" aria-label="Undo last move" hidden></button>
+        </div>
+        <div class="actions"></div>
+      </section>
+      <div class="transport">
+        <button id="restart">Rewind</button><button id="play">Play</button
+        ><input
+          id="seek"
+          aria-label="Timeline checkpoint"
+          type="range"
+          min="0"
+          max="0"
+          value="0"
+        /><output id="step"></output>
+      </div>
+      <div class="branch">
+        <label for="branches">Timeline</label
+        ><select id="branches"></select
+        ><button id="compare">Compare runs</button>
+      </div>
+      <div id="results" hidden></div>
+      <details>
+        <summary>Event log</summary>
+        <ol></ol>
+      </details>
+    </main>
+    <dialog aria-labelledby="help">
+      <h2 id="help">Operating instructions</h2>
+      <p>
+        One decision runs in both universes. Your goal is to satisfy the task in
+        each. Number keys select actions. Each reading shows only the evidence
+        available at that point.
+      </p>
+      <p id="special"></p>
+      <p>
+        Scrub to any checkpoint and choose a different action to fork a
+        timeline. Reset starts a new session and clears branches. Export a run
+        first to keep it.
+      </p>
+      <p>
+        AI Arena compares your decisions with a recorded Q-learning policy
+        trained on this same experiment. No live model or real transaction runs
+        here.
+      </p>
+      <button>Got it</button>
+    </dialog>
+    <script src="city.js"></script>
+    <script src="play.js"></script>
+  </body>
+</html>
