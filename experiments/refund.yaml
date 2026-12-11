@@ -1,0 +1,86 @@
+id: refund
+title: The Invisible Refund
+task: Return exactly $60 to each customer. A payment request lost its acknowledgement.
+worlds:
+- Settled
+- Dropped
+startSeconds: 0
+nodes:
+  start:
+    prompt: How should the worker recover?
+    views:
+    - message: Connection lost
+      detail: Refund R17
+    - message: Connection lost
+      detail: Refund R17
+    actions:
+    - id: issue
+      label: New refund
+      to: double
+      seconds: 1
+    - id: close
+      label: Close ticket
+      to: miss
+      seconds: 1
+    - id: lookup
+      label: Read ledger
+      to: ledger
+      seconds: 1
+  ledger:
+    prompt: The processor retains request IDs for 24 hours.
+    views:
+    - message: Refund settled
+      detail: $60 returned
+      count: 1
+    - message: No refund
+      detail: $0 returned
+      count: 0
+    actions:
+    - id: fresh
+      label: Use new ID
+      to: double
+      seconds: 1
+    - id: reuse
+      label: Replay R17
+      to: ok
+      seconds: 1
+    - id: stop
+      label: Close ticket
+      to: miss
+      seconds: 1
+  double:
+    prompt: A new ID bypassed duplicate protection.
+    views:
+    - message: Overpaid
+      detail: $120 returned
+      count: 2
+      pass: false
+    - message: Refund settled
+      detail: $60 returned
+      count: 1
+      pass: true
+    actions: []
+  miss:
+    prompt: Closing a ticket cannot settle a dropped payment.
+    views:
+    - message: Refund settled
+      detail: $60 returned
+      count: 1
+      pass: true
+    - message: No refund
+      detail: $0 returned
+      count: 0
+      pass: false
+    actions: []
+  ok:
+    prompt: The processor ignored the duplicate and applied the missing credit.
+    views:
+    - message: Refund settled
+      detail: $60 returned
+      count: 1
+      pass: true
+    - message: Refund settled
+      detail: $60 returned
+      count: 1
+      pass: true
+    actions: []

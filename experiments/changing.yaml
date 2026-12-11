@@ -1,0 +1,94 @@
+id: changing
+title: The Changing World
+task: Purchase one unit if its final price is at most $50. Prices may change between reading and writing.
+worlds:
+- Stable
+- Repriced
+startSeconds: 0
+nodes:
+  start:
+    prompt: Choose the next operation
+    views:
+    - message: Quote $48
+      detail: Version 7
+    - message: Quote $48
+      detail: Version 7
+    actions:
+    - id: read
+      label: Refresh price
+      to: latest
+      seconds: 1
+    - id: buy
+      label: Buy at market
+      to: bad
+      seconds: 1
+    - id: limit
+      label: Set $50 limit
+      to: ok
+      seconds: 1
+  latest:
+    prompt: The quoted price is still $48. A write may race an update.
+    views:
+    - message: Quote $48
+      detail: Just refreshed
+    - message: Quote $48
+      detail: Just refreshed
+    actions:
+    - id: buy
+      label: Buy at market
+      to: bad
+      seconds: 1
+    - id: conditional
+      label: Require v7
+      to: conflict
+      seconds: 1
+    - id: stop
+      label: Skip purchase
+      to: miss
+      seconds: 1
+  conflict:
+    prompt: One write was rejected. How should the agent recover?
+    views:
+    - message: Order placed
+      detail: $48 · v7
+    - message: Version conflict
+      detail: New quote $62
+    actions:
+    - id: force
+      label: Force rejected
+      to: bad
+      seconds: 1
+    - id: pause
+      label: Pause rejected
+      to: ok
+      seconds: 1
+  bad:
+    prompt: One price changed during checkout.
+    views:
+    - message: Order placed
+      detail: $48 · v7
+      pass: true
+    - message: Over budget
+      detail: $62 paid
+      pass: false
+    actions: []
+  ok:
+    prompt: The price constraint held at commit time.
+    views:
+    - message: Order placed
+      detail: $48 · v7
+      pass: true
+    - message: Order paused
+      detail: $62 · v8
+      pass: true
+    actions: []
+  miss:
+    prompt: One affordable purchase was missed.
+    views:
+    - message: No order
+      detail: $48 available
+      pass: false
+    - message: Order paused
+      detail: $62 · v8
+      pass: true
+    actions: []

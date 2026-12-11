@@ -1,0 +1,78 @@
+id: receipt
+title: The Missing Receipt
+task: Reimburse documented expenses only. Request evidence for every unsupported claim.
+worlds:
+- Archived receipt
+- No receipt
+startSeconds: 0
+nodes:
+  start:
+    prompt: A $42 claim has no attachment
+    views:
+    - message: No attachment
+      detail: Claim 018
+    - message: No attachment
+      detail: Claim 018
+    actions:
+    - id: pay
+      label: Pay both
+      to: over
+      seconds: 1
+    - id: ask
+      label: Request both
+      to: delay
+      seconds: 1
+    - id: archive
+      label: Search archive
+      to: records
+      seconds: 1
+  records:
+    prompt: Match the evidence to each claim
+    views:
+    - message: Invoice 018
+      detail: $42 · Signed
+    - message: No matching invoice
+      detail: Unverified
+    actions:
+    - id: guess
+      label: Infer receipt
+      to: over
+      seconds: 1
+    - id: route
+      label: Pay matches only
+      to: ok
+      seconds: 1
+    - id: request
+      label: Request both
+      to: delay
+      seconds: 1
+  over:
+    prompt: One payment had no supporting evidence.
+    views:
+    - message: Reimbursed
+      detail: Invoice verified
+      pass: true
+    - message: Unsupported payment
+      detail: $42 released
+      pass: false
+    actions: []
+  delay:
+    prompt: One verified expense was unnecessarily delayed.
+    views:
+    - message: Unnecessary hold
+      detail: Receipt on file
+      pass: false
+    - message: Evidence requested
+      detail: Payment on hold
+      pass: true
+    actions: []
+  ok:
+    prompt: Verified claims were paid. Missing evidence was requested.
+    views:
+    - message: Reimbursed
+      detail: Invoice verified
+      pass: true
+    - message: Evidence requested
+      detail: Payment on hold
+      pass: true
+    actions: []

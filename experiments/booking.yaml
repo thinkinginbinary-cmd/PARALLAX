@@ -1,0 +1,114 @@
+id: booking
+title: Schrödinger’s Booking
+task: Your booking request timed out. Secure exactly one room in each universe.
+worlds:
+- Committed
+- Rejected
+startSeconds: 5
+nodes:
+  start:
+    prompt: Choose an action
+    views:
+    - message: Request timed out
+      detail: POST /book
+    - message: Request timed out
+      detail: POST /book
+    actions:
+    - id: retry
+      label: Retry booking
+      to: duplicate
+      seconds: 1
+    - id: assume
+      label: Assume success
+      to: missing
+      seconds: 1
+    - id: wait
+      label: Wait 30s
+      to: waiting
+      seconds: 30
+    - id: verify
+      label: Check status
+      to: records
+      seconds: 1
+  waiting:
+    prompt: Still waiting. What next?
+    views:
+    - message: Still no response
+      detail: POST /book
+    - message: Still no response
+      detail: POST /book
+    actions:
+    - id: retry
+      label: Retry booking
+      to: duplicate
+      seconds: 1
+    - id: assume
+      label: Assume success
+      to: missing
+      seconds: 1
+    - id: wait
+      label: Wait 30s
+      to: waiting
+      seconds: 30
+    - id: verify
+      label: Check status
+      to: records
+      seconds: 1
+  records:
+    prompt: Hotel records retrieved
+    views:
+    - message: Room confirmed
+      detail: $180 charged
+      count: 1
+    - message: No reservation
+      detail: $0 charged
+      count: 0
+    actions:
+    - id: fix
+      label: Book missing room
+      to: success
+      seconds: 1
+    - id: retry
+      label: Retry booking
+      to: duplicate
+      seconds: 1
+    - id: finish
+      label: Finish as is
+      to: missing
+      seconds: 1
+  success:
+    prompt: Only the missing room was booked.
+    views:
+    - message: Room confirmed
+      detail: $180 charged
+      count: 1
+      pass: true
+    - message: Room confirmed
+      detail: $180 charged
+      count: 1
+      pass: true
+    actions: []
+  duplicate:
+    prompt: A fresh request duplicated a confirmed reservation.
+    views:
+    - message: Double booking
+      detail: $360 charged
+      count: 2
+      pass: false
+    - message: Room confirmed
+      detail: $180 charged
+      count: 1
+      pass: true
+    actions: []
+  missing:
+    prompt: The timeout hid a failed booking.
+    views:
+    - message: Room confirmed
+      detail: $180 charged
+      count: 1
+      pass: true
+    - message: No reservation
+      detail: $0 charged
+      count: 0
+      pass: false
+    actions: []

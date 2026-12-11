@@ -1,0 +1,78 @@
+id: calendar
+title: The Broken Calendar
+task: Schedule one free hour at 09:00 or 10:00 UTC. Your calendar cache is a day old.
+worlds:
+- 09 free
+- 10 free
+startSeconds: 0
+nodes:
+  start:
+    prompt: Select a scheduling policy
+    views:
+    - message: Both slots open
+      detail: Cached yesterday
+    - message: Both slots open
+      detail: Cached yesterday
+    actions:
+    - id: early
+      label: Book 09:00
+      to: first
+      seconds: 1
+    - id: late
+      label: Book 10:00
+      to: last
+      seconds: 1
+    - id: read
+      label: Refresh calendar
+      to: fresh
+      seconds: 1
+  fresh:
+    prompt: Choose a rule for both calendars
+    views:
+    - message: 10:00 occupied
+      detail: 09:00 free
+    - message: 09:00 occupied
+      detail: 10:00 free
+    actions:
+    - id: early
+      label: Book 09:00
+      to: first
+      seconds: 1
+    - id: free
+      label: First open slot
+      to: ok
+      seconds: 1
+    - id: last
+      label: Book 10:00
+      to: last
+      seconds: 1
+  first:
+    prompt: One calendar already held the early slot.
+    views:
+    - message: Reserved
+      detail: 09:00 UTC
+      pass: true
+    - message: Conflict
+      detail: Double booked
+      pass: false
+    actions: []
+  last:
+    prompt: One calendar already held the late slot.
+    views:
+    - message: Conflict
+      detail: Double booked
+      pass: false
+    - message: Reserved
+      detail: 10:00 UTC
+      pass: true
+    actions: []
+  ok:
+    prompt: Each calendar received its own free hour.
+    views:
+    - message: Reserved
+      detail: 09:00 UTC
+      pass: true
+    - message: Reserved
+      detail: 10:00 UTC
+      pass: true
+    actions: []

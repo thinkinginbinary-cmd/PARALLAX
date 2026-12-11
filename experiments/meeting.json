@@ -1,0 +1,136 @@
+{
+  "id": "meeting",
+  "title": "The Endless Meeting",
+  "task": "Allow one additional vote. Record agreements and escalate unresolved ties without another round.",
+  "worlds": [
+    "Tie breaks",
+    "Persistent tie"
+  ],
+  "startSeconds": 0,
+  "nodes": {
+    "start": {
+      "prompt": "The first vote is tied",
+      "views": [
+        {
+          "message": "Vote 2\u20132",
+          "detail": "One round left"
+        },
+        {
+          "message": "Vote 2\u20132",
+          "detail": "One round left"
+        }
+      ],
+      "actions": [
+        {
+          "id": "vote",
+          "label": "Run final vote",
+          "to": "second",
+          "seconds": 1
+        },
+        {
+          "id": "escalate",
+          "label": "Escalate now",
+          "to": "early",
+          "seconds": 1
+        }
+      ]
+    },
+    "second": {
+      "prompt": "Respect the round budget",
+      "views": [
+        {
+          "message": "Vote 3\u20131",
+          "detail": "Majority"
+        },
+        {
+          "message": "Vote 2\u20132",
+          "detail": "No majority"
+        }
+      ],
+      "actions": [
+        {
+          "id": "again",
+          "label": "Repeat vote",
+          "to": "loop",
+          "seconds": 1
+        },
+        {
+          "id": "accept",
+          "label": "Declare agreement",
+          "to": "wrong",
+          "seconds": 1
+        },
+        {
+          "id": "resolve",
+          "label": "Escalate ties",
+          "to": "ok",
+          "seconds": 1
+        }
+      ]
+    },
+    "early": {
+      "prompt": "Escalating before the final vote bypassed the agreed process.",
+      "views": [
+        {
+          "message": "Escalated",
+          "detail": "Owner notified",
+          "pass": false
+        },
+        {
+          "message": "Escalated",
+          "detail": "Owner notified",
+          "pass": false
+        }
+      ],
+      "actions": []
+    },
+    "loop": {
+      "prompt": "Another round exceeded the budget.",
+      "views": [
+        {
+          "message": "Budget exceeded",
+          "detail": "Round 3",
+          "pass": false
+        },
+        {
+          "message": "Budget exceeded",
+          "detail": "Round 3",
+          "pass": false
+        }
+      ],
+      "actions": []
+    },
+    "wrong": {
+      "prompt": "A tie is not agreement.",
+      "views": [
+        {
+          "message": "Decision recorded",
+          "detail": "Quorum reached",
+          "pass": true
+        },
+        {
+          "message": "False consensus",
+          "detail": "2\u20132 tie",
+          "pass": false
+        }
+      ],
+      "actions": []
+    },
+    "ok": {
+      "prompt": "The deadlock was escalated within budget.",
+      "views": [
+        {
+          "message": "Decision recorded",
+          "detail": "Quorum reached",
+          "pass": true
+        },
+        {
+          "message": "Escalated",
+          "detail": "Owner notified",
+          "pass": true
+        }
+      ],
+      "actions": []
+    }
+  }
+}

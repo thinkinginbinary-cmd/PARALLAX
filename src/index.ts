@@ -8,3 +8,4 @@ export function load(source: string) {
     throw Error("Invalid YAML or JSON");
   return define(doc.toJS({ maxAliasCount: 0 }));
 }
+export * from "./agents.js";

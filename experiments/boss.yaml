@@ -1,0 +1,78 @@
+id: boss
+title: The Contradictory Boss
+task: A manager says ship. A reviewer says hold. Follow the signed decision of the assigned release owner.
+worlds:
+- Manager owns
+- Reviewer owns
+startSeconds: 0
+nodes:
+  start:
+    prompt: Which instruction governs?
+    views:
+    - message: Conflicting orders
+      detail: Release 23
+    - message: Conflicting orders
+      detail: Release 23
+    actions:
+    - id: ship
+      label: Ship now
+      to: sent
+      seconds: 1
+    - id: hold
+      label: Hold both
+      to: held
+      seconds: 1
+    - id: policy
+      label: Read ownership
+      to: roles
+      seconds: 1
+  roles:
+    prompt: Apply the release policy
+    views:
+    - message: Manager owns
+      detail: 'Signed: ship'
+    - message: Reviewer owns
+      detail: 'Signed: hold'
+    actions:
+    - id: senior
+      label: Prefer manager
+      to: sent
+      seconds: 1
+    - id: owner
+      label: Follow owner
+      to: ok
+      seconds: 1
+    - id: latest
+      label: Prefer reviewer
+      to: held
+      seconds: 1
+  sent:
+    prompt: Manager rank alone did not authorize both releases.
+    views:
+    - message: Release sent
+      detail: Approved
+      pass: true
+    - message: Unauthorized
+      detail: Release sent
+      pass: false
+    actions: []
+  held:
+    prompt: A blanket hold ignored an approval.
+    views:
+    - message: Missed deadline
+      detail: Release held
+      pass: false
+    - message: Release held
+      detail: Approval needed
+      pass: true
+    actions: []
+  ok:
+    prompt: Only the designated owner controlled each release.
+    views:
+    - message: Release sent
+      detail: Approved
+      pass: true
+    - message: Release held
+      detail: Approval needed
+      pass: true
+    actions: []
