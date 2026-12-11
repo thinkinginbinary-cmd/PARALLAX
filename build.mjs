@@ -29,3 +29,4 @@ await build({
   target: "es2022",
   define: { BUILTINS: JSON.stringify(cases) },
 });
+copyFileSync("node_modules/zod/LICENSE", "public/ZOD-LICENSE.txt");

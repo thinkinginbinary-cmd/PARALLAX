@@ -170,7 +170,8 @@ function play() {
 function drawPaths() {
   const tape = $("#paths");
   tape.replaceChildren();
-  tape.hidden = runs.length < 2 || (arena && !compare && !result().metrics().finished);
+  tape.hidden =
+    runs.length < 2 || (arena && !compare && !result().metrics().finished);
   if (tape.hidden) return;
   runs.forEach((r, i) => {
     const row = document.createElement("div");
@@ -390,6 +391,7 @@ $("#undo").onclick = () => {
 $("#reset").onclick = () => start();
 picker.onchange = () => start();
 $("#save").onclick = () => {
+  stop();
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob(
@@ -398,10 +400,22 @@ $("#save").onclick = () => {
     ),
   );
   link.download = def.id + ".parallax.json";
+  document.body.append(link);
   link.click();
+  link.remove();
+  $("#json").value = JSON.stringify(
+    result().fork(pos).record(active().name),
+    null,
+    2,
+  );
+  $("#export").showModal();
+  $("#json").select();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
-$("#open").onclick = () => $("#file").click();
+$("#open").onclick = () => {
+  stop();
+  $("#file").click();
+};
 $("#file").onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -427,7 +441,7 @@ $("#file").onchange = async (e) => {
 window.onkeydown = (e) => {
   if (
     !e.repeat &&
-    !$("dialog").open &&
+    !document.querySelector("dialog[open]") &&
     !e.ctrlKey &&
     !e.metaKey &&
     !e.altKey &&

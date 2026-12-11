@@ -734,3 +734,11 @@ button:disabled {
     }
   }
 }
+textarea {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 8px;
+  font: 14px var(--mono);
+  color: var(--ink);
+  background: var(--paper);
+}

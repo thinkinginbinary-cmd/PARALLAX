@@ -105,6 +105,20 @@
       </p>
       <button>Got it</button>
     </dialog>
+    <dialog id="export" aria-labelledby="shareTitle">
+      <h2 id="shareTitle">Recording exported</h2>
+      <p>
+        If your browser blocked the download, copy the JSON below into a file
+        ending in .json. The recording includes all hidden outcomes.
+      </p>
+      <textarea
+        id="json"
+        aria-label="Recording JSON"
+        readonly
+        rows="6"
+      ></textarea>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
     <script src="city.js"></script>
     <script src="play.js"></script>
   </body>

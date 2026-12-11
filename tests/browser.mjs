@@ -67,13 +67,15 @@ try {
   await click("#save");
   const dl = await pending;
   assert.equal(dl.suggestedFilename(), "booking.parallax.json");
-  await p
-    .locator("#file")
-    .setInputFiles({
-      name: "run.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(await p.evaluate(() => window.saved.text())),
-    });
+  const json = await p.inputValue("#json");
+  assert.equal(json, await p.evaluate(() => window.saved.text()));
+  if (process.env.CI) assert.equal(await dl.failure(), null);
+  await click("#export button");
+  await p.locator("#file").setInputFiles({
+    name: "run.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(await p.evaluate(() => window.saved.text())),
+  });
   await p.waitForFunction(
     () => document.querySelector("#branches").length === 4,
   );
