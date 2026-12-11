@@ -1,3 +1,16 @@
+import { setup } from "./studio.js";
+import { verifyRecording } from "../dist/proof.js";
+const escapeText = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+const gallery = ENCODER;
+let guideRun = null;
+let revision = 0,
+  localAgent = "",
+  busy = false;
+const sideName = (i) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] ?? String(i + 1);
 import { Simulation } from "../dist/engine.js";
 import { plate } from "./plates.js";
 const $ = (q) => document.querySelector(q);
@@ -49,9 +62,14 @@ $("#sound").onclick = (e) => {
   e.currentTarget.setAttribute("aria-pressed", enabled);
   ping(750);
 };
-$("#guide").onclick = () => $("dialog").showModal();
+$("#guide").onclick = () => {
+  stop();
+  $("dialog").showModal();
+};
 $("dialog button").onclick = () => $("dialog").close();
 const library = BUILTINS;
+const builtinCount = library.length;
+const custom = () => +picker.value >= builtinCount;
 const picker = $("#case");
 for (const [i, t] of library.entries())
   picker.add(
@@ -73,6 +91,8 @@ const result = () => active().sim;
 const view = () => result().fork(pos).observe();
 function stop() {
   clearInterval(timer);
+  guideRun = null;
+  $("#slate").hidden = true;
   timer = null;
   $("#play").textContent = "Play";
 }
@@ -80,14 +100,15 @@ function start(index = +picker.value, initial) {
   stop();
   picker.value = index;
   def = library[index].experiment;
-  seed = initial?.seed ?? Math.floor(Math.random() * 2);
+  seed = initial?.seed ?? Math.floor(Math.random() * def.worlds.length);
   runs = [{ sim: new Simulation(def, seed), name: "Human" }];
   pos = current = 0;
   arena = compare = false;
   if (initial) {
     runs.push({
       sim: Simulation.replay(initial),
-      name: "Imported · " + initial.agent,
+      name: initial.agent,
+      imported: true,
     });
     current = 1;
     pos = result().checkpoint;
@@ -99,7 +120,7 @@ function start(index = +picker.value, initial) {
     "EXPERIMENT " +
     String(index + 1).padStart(2, "0") +
     "   /   " +
-    [
+    ([
       "Uncertainty",
       "Authority",
       "Stale data",
@@ -107,7 +128,7 @@ function start(index = +picker.value, initial) {
       "Loop control",
       "Evidence",
       "Idempotency",
-    ][index];
+    ].at(index) || "Custom experiment");
   $(".intro p").textContent = def.task;
   $("#special").textContent =
     def.id === "booking"
@@ -116,20 +137,21 @@ function start(index = +picker.value, initial) {
   $("#error").textContent = "";
   render();
 }
-function choose(id) {
+function choose(id, agentName) {
   stop();
-  if (id === "reset-run") {
+  if (!view().actions.length && id === "reset-run") {
     start();
     return;
   }
   if (
+    agentName ||
     pos !== result().checkpoint ||
     active().name !== "Human" ||
     active().imported
   ) {
     runs.push({
       sim: result().fork(pos),
-      name: "Human",
+      name: agentName || "Human",
       parent: current + 1,
       at: pos,
     });
@@ -217,16 +239,48 @@ function drawPaths() {
 function render() {
   const v = view(),
     end = !v.actions.length;
+  revision++;
   const same =
-    JSON.stringify(v.worlds[0]) === JSON.stringify(v.worlds[1]) && !end;
+    v.worlds.every((w) => JSON.stringify(w) === JSON.stringify(v.worlds[0])) &&
+    !end;
+  $("#arena").hidden = custom();
+  $("#encoder").hidden = custom();
+  $("#watch").hidden = custom();
+  $("#ask").hidden = !localAgent || end;
+  $("#alternatives").hidden = !end;
+  $("#variants").hidden = true;
+  $("#alternatives").textContent = "Explore other choices";
+  $(".actions").classList.toggle(
+    "many",
+    v.actions.length > 4 || v.actions.some((a) => a.label.length > 20),
+  );
+  $(".worlds").classList.toggle("stacked", v.worlds.length > 2);
+  $(".worlds").classList.toggle("decision", pos > 0);
+
+  if (guideRun) {
+    const slate = $("#slate");
+    slate.hidden = false;
+    const head = pos
+      ? result()
+          .fork(pos - 1)
+          .observe()
+          .actions.find((a) => a.id === v.history.at(-1)).label
+      : "Same evidence";
+    slate.textContent =
+      (current === guideRun[0]
+        ? "01  /  MiniLM · recorded"
+        : "02  /  Q-learning · trained here") +
+      "    /    " +
+      head;
+  }
   $("#elapsed").textContent = [Math.floor(v.time / 60), v.time % 60]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
   $(".worlds").innerHTML = v.worlds
     .map((w, i) => {
-      const side = "AB"[i];
+      const side = sideName(i);
       const state =
-        w.pass === true || (!end && w.count === 1)
+        w.pass === true || (!custom() && !end && w.count === 1)
           ? 1
           : w.count === 2
             ? 2
@@ -237,26 +291,35 @@ function render() {
           : "Failed"
         : same
           ? icon("hidden") + "State hidden"
-          : def.id === "booking" && w.count !== undefined
+          : !custom() && def.id === "booking" && w.count !== undefined
             ? w.count + " room" + (w.count === 1 ? "" : "s")
             : "Observed";
       return `<article data-state="${state}" class="${pos ? "changed" : ""}"><div class="top"><div class="universe">Universe ${side}</div><div class="status">${status}</div></div>
- <div class="plot ${pos && !same ? "scan" : ""}">${plate(def.id, side, w)}</div>
- <div class="readout">${icon(state === 1 ? "check" : end ? "bad" : "clock")}<strong>${w.message}</strong><small>${w.detail}</small></div></article>`;
+ <div class="plot ${pos && !same ? "scan" : ""}">${custom() ? instrument(w) : plate(def.id, side, w)}</div>
+ <div class="readout">${icon(state === 1 ? "check" : end ? "bad" : "clock")}<strong>${escapeText(w.message)}</strong><small>${escapeText(w.detail)}</small></div></article>`;
     })
     .join("");
   $("#question").textContent = end
     ? v.worlds.every((w) => w.pass)
-      ? "Both worlds solved"
+      ? v.worlds.length === 2
+        ? "Both worlds solved"
+        : "All worlds solved"
       : v.worlds.some((w) => w.pass)
-        ? "Only one world solved"
-        : "Neither world solved"
+        ? v.worlds.length === 2
+          ? "Only one world solved"
+          : v.worlds.filter((w) => w.pass).length +
+            " of " +
+            v.worlds.length +
+            " worlds solved"
+        : v.worlds.length === 2
+          ? "Neither world solved"
+          : "No worlds solved"
     : v.prompt;
   $("#hint").textContent = end
     ? v.prompt
     : arena
       ? "Arena active. Finish the task to compare with the trained policy."
-      : "Your decision applies to both universes.";
+      : "Your decision applies to every universe.";
   $("#undo").hidden = !pos;
   $(".actions").replaceChildren();
   const list = end ? [{ id: "reset-run", label: "Try again" }] : v.actions;
@@ -272,7 +335,12 @@ function render() {
         finish: "check",
         "reset-run": "reset",
       }[a.id] || ["split", "clock", "search", "book"][i];
-    b.innerHTML = icon(symbol) + a.label + "<kbd>" + (i + 1) + "</kbd>";
+    b.innerHTML =
+      icon(typeof symbol === "string" ? symbol : "split") +
+      escapeText(a.label) +
+      "<kbd>" +
+      (i + 1) +
+      "</kbd>";
     b.onclick = () => choose(a.id);
     if (["reset-run", "fix", "verify"].includes(a.id)) b.className = "primary";
     $(".actions").append(b);
@@ -323,7 +391,7 @@ function render() {
         name +
         " · " +
         frame.worlds
-          .map((w, j) => "AB"[j] + ": " + w.message + " (" + w.detail + ")")
+          .map((w, j) => sideName(j) + ": " + w.message + " (" + w.detail + ")")
           .join(" / "),
     );
   }
@@ -334,7 +402,7 @@ function render() {
   $("#compare").textContent = compare ? "Hide comparison" : "Compare runs";
   if (compare) {
     area.innerHTML =
-      "<table><thead><tr><th>Timeline</th><th>Passed</th><th>Steps</th><th>Time</th><th>Replay</th></tr></thead><tbody></tbody></table><p>Scores use the end of each timeline. The recorded Q-learning policy trained on this same task for 160 episodes. Imported names are unverified.</p>";
+      "<table><thead><tr><th>Timeline</th><th>Passed</th><th>Steps</th><th>Time</th><th>Replay</th></tr></thead><tbody></tbody></table><p>Scores use the end of each timeline. MiniLM ranks actions by text similarity. Q-learning trained on this task for 160 episodes. Both are recorded. Imported names are unverified.</p>";
     runs.forEach((r, i) => {
       const row = area.querySelector("tbody").insertRow(),
         m = r.sim.metrics();
@@ -417,24 +485,40 @@ $("#open").onclick = () => {
   $("#file").click();
 };
 $("#file").onchange = async (e) => {
+  $("#proof").textContent = "";
+  $("#error").textContent = "";
   const file = e.target.files[0];
   if (!file) return;
   try {
     if (file.size > 1000000) throw Error();
-    const r = JSON.parse(await file.text());
+    let r = JSON.parse(await file.text());
+    if (r.format === "parallax-ed25519-v1") {
+      const key = window.prompt(
+        "Paste the public key obtained independently from the signer.",
+      );
+      if (!key) return;
+      await verifyRecording(r, key.trim());
+      r = r.recording;
+      $("#proof").textContent =
+        "Signature checked against your supplied public key. The check covers the original imported file only.";
+    } else $("#proof").textContent = "";
+
     Simulation.replay(r);
     const index = library.findIndex(
       (t) => JSON.stringify(t.experiment) === JSON.stringify(r.experiment),
     );
-    if (index < 0) throw Error();
-    if (def.id === r.experiment.id && seed === r.seed) {
+    if (index < 0) {
+      addExperiment(new Simulation(r.experiment).record().experiment, r);
+      return;
+    }
+    if (+picker.value === index && seed === r.seed) {
       runs.push({ sim: Simulation.replay(r), name: r.agent, imported: true });
       compare = true;
       select(runs.length - 1);
     } else start(index, r);
   } catch {
     $("#error").textContent =
-      "Use a JSON recording under 1 MB from a matching built-in experiment.";
+      "Could not validate this recording. Check its signature, graph and 1 MB limit.";
   }
   e.target.value = "";
 };
@@ -449,5 +533,161 @@ window.onkeydown = (e) => {
     /^[1-4]$/.test(e.key)
   )
     $(".actions").children[e.key - 1]?.click();
+};
+function instrument(w) {
+  const x = w.pass === true ? 405 : w.pass === false ? 152 : 280;
+  return (
+    '<svg class="drawing plate" viewBox="0 0 560 266" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M66 192h428M66 68h428M96 51v164M464 51v164"/>' +
+    Array.from(
+      { length: 41 },
+      (_, i) =>
+        '<path d="M' + (100 + 9 * i) + " 192v-" + (i % 5 ? 7 : 19) + '"/>',
+    ).join("") +
+    '<path d="M150 167Q280 -5 410 167" stroke-dasharray="3 4"/><path d="M280 179L' +
+    x +
+    ' 98" stroke="var(--tone)" stroke-width="4"/><circle cx="280" cy="179" r="6" fill="var(--paper)"/><circle cx="' +
+    x +
+    '" cy="98" r="6" fill="var(--tone)"/></g></svg>'
+  );
+}
+function addExperiment(experiment, initial) {
+  const index = library.length;
+  library.push({ experiment });
+  picker.add(new Option("Custom / " + experiment.title, index));
+  start(index, initial);
+}
+setup(() => {
+  stop();
+  return def;
+}, addExperiment);
+$("#builder").addEventListener("click", stop);
+$("#watch").onclick = () => {
+  stop();
+  const t = library[+picker.value];
+  const captured = gallery[def.id];
+  const add = (name, actions, kind) => {
+    let index = runs.findIndex((r) => r[kind]);
+    if (index < 0) {
+      index = runs.length;
+      runs.push({
+        sim: Simulation.replay({ ...t, seed, actions }),
+        name,
+        [kind]: true,
+      });
+    }
+    return index;
+  };
+  guideRun = [
+    add("MiniLM · recorded", captured.actions, "encoder"),
+    add(t.agent, t.actions, "ai"),
+  ];
+  current = guideRun[0];
+  pos = 0;
+  compare = false;
+  render();
+  $("#play").textContent = "Pause";
+  $(".intro").scrollIntoView({
+    block: "start",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
+  timer = setInterval(() => {
+    if (pos < result().checkpoint) {
+      seek(pos + 1);
+      ping(result().metrics().robust ? 640 : 240);
+    } else if (current === guideRun[0]) {
+      current = guideRun[1];
+      seek(0);
+    } else {
+      stop();
+      compare = true;
+      render();
+    }
+  }, 2000);
+};
+$("#encoder").onclick = () => {
+  stop();
+  if (!runs.some((r) => r.encoder)) {
+    const tape = gallery[def.id];
+    runs.push({
+      sim: Simulation.replay({
+        ...library[+picker.value],
+        seed,
+        actions: tape.actions,
+      }),
+      name: "MiniLM · recorded",
+      encoder: true,
+    });
+  }
+  compare = true;
+  render();
+};
+$("#alternatives").onclick = () => {
+  const panel = $("#variants");
+  panel.hidden = !panel.hidden;
+  $("#alternatives").textContent = panel.hidden
+    ? "Explore other choices"
+    : "Close alternatives";
+  if (panel.hidden) return;
+  panel.replaceChildren();
+  const base = result().fork(pos - 1);
+  for (const a of base.observe().actions) {
+    const next = base.fork().step(a.id);
+    const b = document.createElement("button"),
+      title = document.createElement("strong");
+    title.textContent = a.label;
+    b.append(
+      title,
+      document.createTextNode(
+        next.worlds
+          .map((w, i) => sideName(i) + " · " + w.message)
+          .join("   /   "),
+      ),
+    );
+    b.onclick = () => {
+      stop();
+      pos--;
+      choose(a.id);
+    };
+    panel.append(b);
+  }
+};
+if (location.hostname === "127.0.0.1") {
+  fetch("/agent")
+    .then((r) => r.json())
+    .then((data) => {
+      localAgent = data.message;
+      $("#ask").textContent =
+        "Ask " + localAgent + " · " + data.remaining + " calls left";
+      $("#ask").hidden = !view().actions.length;
+    })
+    .catch(() => {});
+}
+$("#ask").onclick = async () => {
+  if (busy) return;
+  stop();
+  busy = true;
+  const rev = revision;
+  $("#ask").disabled = true;
+  $("#ask").textContent = "Waiting for agent…";
+  try {
+    const res = await fetch("/step", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(result().fork(pos).record()),
+    });
+    const data = await res.json();
+    $("#ask").textContent =
+      "Ask " + localAgent + " · " + data.remaining + " calls left";
+    if (!res.ok) throw Error(data.message);
+    if (rev === revision) choose(data.message, "Live decision · " + localAgent);
+  } catch (e) {
+    $("#error").textContent = e.message;
+    $("#ask").textContent = "Ask " + localAgent;
+  } finally {
+    busy = false;
+    $("#ask").disabled = false;
+  }
 };
 start(0);

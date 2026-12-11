@@ -27,6 +27,14 @@ await build({
   bundle: true,
   minify: true,
   target: "es2022",
-  define: { BUILTINS: JSON.stringify(cases) },
+  define: {
+    TEMPLATE: JSON.stringify(
+      load(readFileSync("examples/dispatch.yaml", "utf8")),
+    ),
+    ENCODER: readFileSync("benchmarks/gallery.json", "utf8"),
+    BUILTINS: JSON.stringify(cases),
+  },
 });
 copyFileSync("node_modules/zod/LICENSE", "public/ZOD-LICENSE.txt");
+
+copyFileSync("node_modules/yaml/LICENSE", "public/YAML-LICENSE.txt");

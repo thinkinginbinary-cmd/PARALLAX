@@ -1,12 +1,25 @@
-import { chromium } from "playwright";
+import { keys, signRecording, Simulation } from "../dist/index.js";
+import { serve } from "../dist/local.js";
+import { once } from "node:events";
+import { chromium, firefox, webkit } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
-import { pathToFileURL } from "node:url";
+
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME,
-  args: ["--disable-gpu"],
-});
+const engine = process.env.BROWSER || "chromium";
+const browser = await { chromium, firefox, webkit }[engine].launch(
+  engine === "chromium"
+    ? {
+        executablePath: process.env.CHROME,
+        args: ["--disable-gpu"],
+      }
+    : {},
+);
+const server = serve((v) => v.actions[0].id, "Test policy", 2).listen(
+  0,
+  "127.0.0.1",
+);
+await once(server, "listening");
 const dir = process.env.MEDIA;
 if (dir) mkdirSync(dir, { recursive: true });
 try {
@@ -19,7 +32,7 @@ try {
     errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(5000);
-  await p.goto(pathToFileURL("public/index.html").href);
+  await p.goto("http://127.0.0.1:" + server.address().port);
   const click = (s) => p.locator(s).click(),
     key = (s) => p.keyboard.press(s);
   const capture = async (name) => {
@@ -117,8 +130,66 @@ try {
       await check();
     }
   }
+  await p.selectOption("#case", "0");
+  await click("#reset");
+  await click("#builder");
+  await click("#new");
+  await p.getByLabel("Experiment title").fill("Overnight dispatch");
+  await capture("studio");
+  await p.setViewportSize({ width: 360, height: 800 });
+  await capture("studio-small");
+  assert.ok(
+    await p.locator("#studio").evaluate((n) => n.scrollWidth <= n.clientWidth),
+  );
+  await click("#code");
+  const template = JSON.parse(await p.inputValue("#source"));
+  await p.fill("#source", "not: valid");
+  await click("#runDef");
+  assert.ok(await p.textContent("#diagnostic"));
+  template.nodes.start.actions[0].label = "<b>Try</b>";
+  await p.fill("#source", JSON.stringify(template));
+  await click("#runDef");
+  assert.equal(await p.textContent("h1"), "Overnight dispatch");
+  assert.equal(await p.locator(".actions b").count(), 0);
+  await click(".actions button >> nth=0");
+  await click("#alternatives");
+  await click("#variants button >> nth=1");
+  assert.equal(await p.textContent("#question"), "Both worlds solved");
+  await check();
+  const keypair = await keys();
+  const sim = new Simulation(template);
+  sim.step(template.nodes.start.actions[0].id);
+  const signed = await signRecording(sim.record(), keypair.privateKey);
+  async function sendTape(tape) {
+    p.once("dialog", (d) => d.accept(keypair.publicKey));
+    await p.locator("#file").setInputFiles({
+      name: "signed.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(tape)),
+    });
+  }
+  await sendTape(signed);
+  await p.locator("#proof").waitFor({ state: "visible" });
+  signed.recording.agent = "tampered";
+  await sendTape(signed);
+  await p.locator("#error").waitFor({ state: "visible" });
+  await p.setViewportSize({ width: 1250, height: 1010 });
+  await p.selectOption("#case", "0");
+  await click("#encoder");
+  assert.ok((await p.textContent("#results")).includes("MiniLM"));
+  await click("#reset");
+  await click("#watch");
+  await click("#play");
+  assert.equal(await p.textContent("#play"), "Play");
+  assert.equal(await p.isDisabled("#restart"), true);
+  await click("#reset");
+  await click("#ask");
+  await p.waitForFunction(
+    () => document.querySelector("#step").textContent === "1 / 1",
+  );
   assert.deepEqual(errors, []);
   console.log("Browser checks passed");
 } finally {
+  server.close();
   await browser.close();
 }

@@ -30,12 +30,14 @@
       <div class="rail">
         <label for="case">Experiment</label
         ><select id="case"></select
+        ><button id="builder">Builder</button
         ><button id="arena">AI Arena</button
         ><button id="save">Export run</button
         ><button id="open">Import run</button
         ><input id="file" type="file" accept=".json" hidden />
       </div>
       <p role="alert" id="error"></p>
+      <p id="proof" role="status"></p>
       <div class="intro">
         <div>
           <div class="tag">
@@ -51,6 +53,7 @@
           <label>Elapsed time</label><output id="elapsed"></output>
         </div>
       </div>
+      <div id="slate" hidden aria-live="polite"></div>
       <div class="worlds"></div>
       <section>
         <div class="row">
@@ -61,6 +64,13 @@
           <button id="undo" aria-label="Undo last move" hidden></button>
         </div>
         <div class="actions"></div>
+        <div class="follow">
+          <button id="watch">Watch both approaches</button
+          ><button id="encoder">Compare with MiniLM</button
+          ><button id="alternatives" hidden>Explore other choices</button
+          ><button id="ask" hidden></button>
+        </div>
+        <div id="variants" hidden></div>
       </section>
       <div class="transport">
         <button id="restart">Rewind</button><button id="play">Play</button
@@ -119,6 +129,44 @@
       ></textarea>
       <form method="dialog"><button>Close</button></form>
     </dialog>
+    <dialog id="studio" aria-labelledby="stitle">
+      <div class="row">
+        <h2 id="stitle">Experiment builder</h2>
+        <button id="closeStudio">Close</button>
+      </div>
+      <div class="tools">
+        <button id="new">New from template</button
+        ><button id="duplicate">Copy active case</button
+        ><button id="loadButton">Load file</button
+        ><input
+          id="loadDef"
+          type="file"
+          accept=".json,.yaml,.yml"
+          hidden
+        /><button id="code">Form / source</button>
+      </div>
+      <div id="sheet"></div>
+      <textarea
+        hidden
+        rows="20"
+        id="source"
+        aria-label="YAML or JSON source"
+      ></textarea>
+      <div class="tools dock">
+        <span id="diagnostic" role="alert"></span
+        ><button id="downloadDef">Save JSON</button
+        ><button id="runDef">Run experiment</button>
+      </div>
+    </dialog>
+    <footer>
+      PARALLAX / 0.2
+      <a href="https://github.com/thinkinginbinary-cmd/PARALLAX"
+        >Source &amp; SDK</a
+      ><a
+        href="https://github.com/thinkinginbinary-cmd/PARALLAX/tree/main/benchmarks"
+        >Benchmark records</a
+      >
+    </footer>
     <script src="city.js"></script>
     <script src="play.js"></script>
   </body>
