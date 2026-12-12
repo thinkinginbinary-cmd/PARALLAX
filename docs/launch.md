@@ -2,7 +2,7 @@
 
 A dispatch times out. A second courier delivers the parcel. The first agent retries, and the customer gets two deliveries.
 
-[Run the experiment](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/#discovery) in your browser. Change the seed, inspect the decision that separates two timelines, test a correction and save the regression test. No API key required.
+[Run the experiment](https://parallax-7cj.pages.dev/#discovery) in your browser. Change the seed, inspect the decision that separates two timelines, test a correction and save the regression test. No API key required.
 
 In the seed-42 demonstration, neither a timeout nor another courier alone reached the reproduction threshold. Together they produced a duplicate in 14 of 24 fresh pairs for a simulated policy that sometimes retries without verifying. Checking delivery status before retrying passed all 24 disrupted trials.
 

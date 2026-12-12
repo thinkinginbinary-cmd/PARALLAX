@@ -4,9 +4,9 @@
 
 A hotel booking times out. Retrying could leave the guest with two rooms and a **$360 charge**. Assuming it worked could leave them with no room at all. PARALLAX lets you test both possibilities before a customer finds out.
 
-[Watch the 60-second film](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/#watch) · [Try the playground](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/) · [Five-minute integration](docs/runtime.md) · [Run locally](#run-it-locally)
+[Watch the 60-second film](https://parallax-7cj.pages.dev/#watch) · [Try the playground](https://parallax-7cj.pages.dev/) · [Five-minute integration](docs/runtime.md) · [Run locally](#run-it-locally)
 
-[![Booking demo. Retrying solves one of two worlds. Rewind, check hotel records and reserve only the missing room to solve both.](docs/media/parallax.gif)](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/#watch)
+[![Booking demo. Retrying solves one of two worlds. Rewind, check hotel records and reserve only the missing room to solve both.](docs/media/parallax.gif)](https://parallax-7cj.pages.dev/#watch)
 
 **Bring your own workflow.** Record tool calls, replay failures against a local test environment and turn a costly mistake into a regression test. Start with a lost refund confirmation, an outdated calendar or a meeting bot that keeps retrying instead of handing off to a person.
 
@@ -61,7 +61,7 @@ The original graph engine, PARALLAX-100, recorded experiments and tool studies r
 
 ### The second courier
 
-[Run failure discovery in your browser](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/#discovery) · [Five-minute setup](docs/quickstart.md) · [Study and limitations](docs/tool-trials.md)
+[Run failure discovery in your browser](https://parallax-7cj.pages.dev/#discovery) · [Five-minute setup](docs/quickstart.md) · [Study and limitations](docs/tool-trials.md)
 
 A dispatch times out. A second courier delivers the parcel before the first agent retries. **Which conditions caused a duplicate?** PARALLAX runs matched trials, removes unnecessary disruptions and generates a regression test for the correction.
 
