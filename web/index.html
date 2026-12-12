@@ -167,6 +167,29 @@
         >Benchmark records</a
       >
     </footer>
+    <dialog id="trust" aria-labelledby="trustTitle">
+      <form method="dialog">
+        <h2 id="trustTitle">Verify recording</h2>
+        <p>
+          Enter the public key obtained directly from the signer. Never enter a
+          private key.
+        </p>
+        <label
+          >Ed25519 public key<input
+            id="signer"
+            type="text"
+            pattern="[0-9a-f]{64}"
+            required
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="64"
+        /></label>
+        <div class="row">
+          <button id="validate" value="verify">Verify</button
+          ><button value="cancel" formnovalidate>Cancel</button>
+        </div>
+      </form>
+    </dialog>
     <script src="city.js"></script>
     <script src="play.js"></script>
   </body>

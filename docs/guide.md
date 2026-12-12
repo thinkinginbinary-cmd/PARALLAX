@@ -66,10 +66,28 @@ For a new provider, implement Agent and pass it to evaluate. Use a fresh policy 
 
 Reliability is passed worlds divided by total worlds at termination. Robust means every world passed. Unfinished runs have null reliability. Decisions counts actions and seconds is simulated time, independent of inference latency. Never aggregate only the successful provider calls. Report errors, sample sizes, model versions, graph revision, seed, prompt changes and budget alongside scores. Do not treat reordered worlds as independent trials.
 
-A tape includes version, normalized experiment, seed, actions and a user-supplied agent name. It stores neither raw prompts from a provider nor credentials. Scenario content and labels may themselves be sensitive. There is no digital signature. Replaying a tape validates the action path and rescoring, not the claimed model identity. Re-querying a remote model is not deterministic.
+A tape includes version, normalized experiment, seed, actions and a user-supplied agent name. It stores neither raw prompts from a provider nor credentials. Scenario content and labels may themselves be sensitive. Unsigned tapes carry no proof of origin. Replaying a tape validates the action path and rescoring, not the claimed model identity. Re-querying a remote model is not deterministic.
 
 ## Playground
 
 Choose an experiment and use number keys 1–4, or tap an action. Play pauses on a second click. Rewind, scrub or select a logged step. Acting from an earlier step creates a branch. Select a path to inspect the shared history. Compare runs scores complete timelines even when the playback cursor is earlier. AI Arena adds a recorded training baseline. It runs locally with no registration.
 
-Export saves the selected path up to the cursor. Import a single matching built-in tape to inspect a model run. Matching seed and experiment retain the current session, while a different seed or experiment starts a fresh session. Export before resetting or leaving. All browser state is in memory.
+Export saves the selected path up to the cursor. Import a single version-1 tape to inspect a model run. Matching seed and experiment retain the current session, while a different seed or experiment starts a fresh session. Export before resetting or leaving. All browser state is in memory.
+
+## Builder and live decisions
+
+The visual editor starts with a copy of the active task. Change prompts, add states and worlds, connect actions, and mark each terminal world as pass or fail. **Form / source** switches between fields and YAML or JSON. Save JSON before reloading. **Run experiment** validates the graph and opens it in the generic instrument.
+
+Run `node dist/cli.js serve file:examples/agent.mjs 12` and visit the printed URL. The Ask control submits one decision per click. The same command accepts `file:examples/minilm.mjs` with the [optional CPU dependencies](../benchmarks/README.md). OpenAI and Anthropic adapters also work with serve. These require explicit configuration and incur charges. No external provider is required for this guide.
+
+## Sign and verify
+
+Run the following in a private working directory with the CLI installed. Store private keys outside the repository. Key files are unencrypted. Distribute the public key independently.
+
+```sh
+parallax keygen signer
+parallax sign run.json signer.key > signed.json
+parallax verify signed.json signer.pub
+```
+
+The browser prompts for the public key value when loading a signed file. Verification covers the original tape, including the graph and agent label. It cannot prove that a named model actually generated the decisions. Edited branches and exports are unsigned until explicitly signed again.

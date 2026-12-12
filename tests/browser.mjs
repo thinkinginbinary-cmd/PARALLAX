@@ -161,12 +161,14 @@ try {
   sim.step(template.nodes.start.actions[0].id);
   const signed = await signRecording(sim.record(), keypair.privateKey);
   async function sendTape(tape) {
-    p.once("dialog", (d) => d.accept(keypair.publicKey));
     await p.locator("#file").setInputFiles({
       name: "signed.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(tape)),
     });
+    await p.fill("#signer", keypair.publicKey);
+    await click("#validate");
+    await p.locator("#trust").waitFor({ state: "hidden" });
   }
   console.log(
     "Native Ed25519 capability:",

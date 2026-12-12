@@ -1,4 +1,3 @@
-import { ed25519 } from "@noble/curves/ed25519";
 import { Simulation, type Recording } from "./engine.js";
 import { z } from "zod";
 const hex = (bytes: ArrayBuffer) =>
@@ -69,12 +68,20 @@ export async function signRecording(recording: Recording, privateKey: string) {
 export async function verifyRecording(input: unknown, trustedKey: string) {
   const e = signed.parse(input);
   if (e.key !== trustedKey) throw Error("Different signing key");
-  // WebKitGTK may lack WebCrypto Ed25519. Use the same strict verification
-  // rules everywhere. Never retry a rejected signature with a looser verifier.
+  const pub = await crypto.subtle.importKey(
+    "raw",
+    raw(e.key),
+    "Ed25519",
+    false,
+    ["verify"],
+  );
   if (
-    !ed25519.verify(raw(e.signature), bytes(e.recording), raw(e.key), {
-      zip215: false,
-    })
+    !(await crypto.subtle.verify(
+      "Ed25519",
+      pub,
+      raw(e.signature),
+      bytes(e.recording),
+    ))
   )
     throw Error("Invalid recording signature");
   return Simulation.replay(e.recording);

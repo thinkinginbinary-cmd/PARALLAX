@@ -52,7 +52,14 @@ node dist/cli.js replay run.json
 
 A recording contains the normalized task, seed, agent label and action IDs. Replay recomputes all consequences without contacting the agent. Review the task before sharing a recording, since it includes hidden outcomes. [Provider setup and evaluation protocol](docs/guide.md).
 
-## The experiments
+## Lab tools
+
+- **Watch both approaches** replays a recorded MiniLM similarity policy and the Q-learning policy. **Explore other choices** branches from the previous decision.
+- Run `node dist/cli.js serve file:examples/agent.mjs 12` for a local decision server with a 12-call budget. Open its printed loopback address. Only local opt-in adapters can use provider credentials.
+- [Six held-out probes](benchmarks/README.md) include reproducible CPU MiniLM and first-action results. Neither is a commercial model.
+- [Recording signatures, local inference and the editor](docs/guide.md) are available in the source build. CI packs a tarball and installs it in an empty project. No npm registry publication is implied.
+
+## The illustrated experiments
 
 | Experiment | Failure under test | Evidence or control |
 | --- | --- | --- |
@@ -84,7 +91,7 @@ flowchart TD
   C --> I["Terminal scores"]
 ```
 
-The TypeScript engine runs independently of the browser. The browser uses bundled scenarios and never requests model keys. Live adapters run from Node. The SDK supports 2–32 explicitly modeled worlds. The illustrated playground accepts the seven built-in two-world definitions.
+The TypeScript engine runs independently of the browser. The browser uses bundled scenarios and never requests model keys. Live adapters run from Node. The SDK supports 2–32 explicitly modeled worlds. The playground includes seven illustrated cases and a visual builder for 2–32 worlds. Use **Builder** to edit a graph or load YAML or JSON. Use **Import run** to inspect a signed or unsigned tape.
 
 ## Scope
 

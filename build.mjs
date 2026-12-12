@@ -38,8 +38,3 @@ await build({
 copyFileSync("node_modules/zod/LICENSE", "public/ZOD-LICENSE.txt");
 
 copyFileSync("node_modules/yaml/LICENSE", "public/YAML-LICENSE.txt");
-for (const lib of ["curves", "hashes"])
-  copyFileSync(
-    "node_modules/@noble/" + lib + "/LICENSE",
-    "public/" + lib + "-LICENSE.txt",
-  );

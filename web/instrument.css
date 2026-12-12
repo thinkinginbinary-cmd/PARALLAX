@@ -1058,3 +1058,12 @@ article {
 #studio .dock {
   justify-content: flex-end;
 }
+#signer {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  margin: 8px 0 18px;
+  font: 14px var(--mono);
+}

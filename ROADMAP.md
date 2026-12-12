@@ -10,9 +10,17 @@
 - [x] GitHub publication, automated engine checks, Chromium checks and initial accessibility scan
 - [x] Developer guide, launch captures and custom dispatch example
 
-## Next validation
-- [ ] Opt-in live provider smoke tests with approved billing and versioned model IDs
-- [ ] Cross-browser checks for Firefox, WebKit and physical mobile devices
-- [ ] Held-out experiments and repeated-trial error reporting before any public leaderboard
-- [ ] Arbitrary custom experiment imports with a generic renderer in the playground
-- [ ] Signed provenance for external recordings and package registry release
+## 0.2 · Source and package
+
+- [x] Visual graph editor, custom imports, generic multi-world renderer and guided replays
+- [x] Six held-out probes with row hashes, error accounting and recorded MiniLM CPU inference
+- [x] Ed25519 signing, independently pinned verification and loopback agent server
+- [x] CI packaging and clean install test
+- [ ] Confirm all three browser jobs after the WebKit compatibility change
+
+## Next
+
+- [ ] Expand the scenario library and validate splits and generated variations
+- [ ] Add trajectory exports, seeded failure search and minimized regression cases
+- [ ] Publish release notes and reproducible installation steps
+- [ ] External validation requiring separate access includes paid provider smoke tests, physical devices and registry publication

@@ -35,4 +35,4 @@ The seed rotates world order by seed modulo world count. It does not create inde
 - Check every edge and both orderings. Add cases to the test suite before publishing.
 - Preserve the original experiment in recordings. Updating a built-in definition can prevent an older recording from loading in the gallery. The CLI can still replay a compatible version-1 tape.
 
-The standalone SDK and CLI accept custom graphs. To illustrate a new built-in task, add a plate, title metadata, gallery entry and responsive checks together. The current gallery is curated for pairs.
+The standalone SDK and CLI accept custom graphs. To illustrate a new built-in task, add a plate, title metadata, gallery entry and responsive checks together. The illustrated gallery is curated for pairs. The generic editor accepts up to 32 worlds.

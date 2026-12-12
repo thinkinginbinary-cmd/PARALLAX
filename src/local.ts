@@ -9,8 +9,6 @@ const files: Record<string, string> = {
   "/instrument.css": "text/css",
   "/ZOD-LICENSE.txt": "text/plain",
   "/YAML-LICENSE.txt": "text/plain",
-  "/curves-LICENSE.txt": "text/plain",
-  "/hashes-LICENSE.txt": "text/plain",
 };
 export function serve(agent: Agent, name: string, limit = 12) {
   let remaining = limit;

@@ -493,9 +493,20 @@ $("#file").onchange = async (e) => {
     if (file.size > 1000000) throw Error();
     let r = JSON.parse(await file.text());
     if (r.format === "parallax-ed25519-v1") {
-      const key = window.prompt(
-        "Paste the public key obtained independently from the signer.",
-      );
+      const dialog = $("#trust");
+      dialog.returnValue = "";
+      $("#signer").value = "";
+      const key = await new Promise((resolve) => {
+        dialog.addEventListener(
+          "close",
+          () =>
+            resolve(
+              dialog.returnValue === "verify" ? $("#signer").value : null,
+            ),
+          { once: true },
+        );
+        dialog.showModal();
+      });
       if (!key) return;
       await verifyRecording(r, key.trim());
       r = r.recording;
@@ -517,6 +528,7 @@ $("#file").onchange = async (e) => {
       select(runs.length - 1);
     } else start(index, r);
   } catch {
+    $("#proof").textContent = "";
     $("#error").textContent =
       "Could not validate this recording. Check its signature, graph and 1 MB limit.";
   }
