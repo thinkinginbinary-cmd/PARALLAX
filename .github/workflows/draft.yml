@@ -1,0 +1,35 @@
+name: Prepare 0.3 draft
+on:
+  workflow_run:
+    workflows: ["Simulation checks"]
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  draft:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_commit.message, 'Prepare PARALLAX v0.3.0 release candidate')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Attach verified package to an unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" -n parallax-lab -D artifacts
+          echo "Reproduce from commit $SHA with Node 22, npm ci and npm test." > release.md
+          echo >> release.md
+          gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$SHA" --jq .content | base64 --decode >> release.md
+          cd artifacts
+          sha256sum parallax-lab-0.3.0.tgz > SHA256SUMS
+          gh release create v0.3.0 --draft --target "$SHA" --title "PARALLAX v0.3.0 · PARALLAX-100" --notes-file ../release.md parallax-lab-0.3.0.tgz SHA256SUMS
+          gh api "repos/$GH_REPO/releases" --jq '.[] | select(.tag_name=="v0.3.0") | {draft,html_url,target_commitish}'

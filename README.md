@@ -14,9 +14,28 @@ A hotel booking times out. In one world the hotel took the money. In the other t
 
 A trace debugger can show the run you observed. PARALLAX lets you author the other histories consistent with that observation, apply one action to all of them, and check a separate assertion in every world. A result of 1/2 is a counterexample to the policy.
 
+## PARALLAX-100
+
+[Developer quick start](docs/quickstart.md) · [Dataset card](dataset/README.md) · [Results and limitations](benchmarks/README.md) · [Changelog](CHANGELOG.md)
+
+Use **Browse 100** in the playground to filter the catalog. The 100 finite-state tasks comprise seven illustrated challenges, six earlier probes and 87 authored workflows. The splits contain 62 training, 16 development and 22 held-out tasks. Random seeds change conditions within a task and never increase this count.
+
+| Failure category | Base tasks |
+|---|---:|
+| Transactions | 14 |
+| Stale information | 13 |
+| Concurrent agents | 13 |
+| Conflicting instructions | 12 |
+| Dynamic environments | 12 |
+| Permission changes | 12 |
+| Memory failures | 13 |
+| Tool reliability | 11 |
+
+**Find a counterexample.** At seed 42, the booking agent succeeds under normal conditions but closes a reservation on a stale read. PARALLAX isolates that fault and generates a five-state case with a passing alternative. [Run the red and green tests](docs/quickstart.md#reproduce-and-fix-a-failure).
+
 ## Run locally
 
-Use Node.js 22+ and npm. No model download, database, API key or GPU is required for the built-in runs.
+Use Node.js 22.13+ and npm. No model download, database, API key or GPU is required for the built-in runs.
 
 ```sh
 git clone https://github.com/thinkinginbinary-cmd/PARALLAX.git
@@ -24,6 +43,7 @@ cd PARALLAX
 npm ci
 npm test
 node examples/branch.mjs
+node dist/cli.js discover booking file:examples/optimistic.mjs runs/finding 42
 node dist/cli.js compare experiments/booking.yaml first train
 ```
 
@@ -56,7 +76,7 @@ A recording contains the normalized task, seed, agent label and action IDs. Repl
 
 - **Watch both approaches** replays a recorded MiniLM similarity policy and the Q-learning policy. **Explore other choices** branches from the previous decision.
 - Run `node dist/cli.js serve file:examples/agent.mjs 12` for a local decision server with a 12-call budget. Open its printed loopback address. Only local opt-in adapters can use provider credentials.
-- [Six held-out probes](benchmarks/README.md) include reproducible CPU MiniLM and first-action results. Neither is a commercial model.
+- The [22-task evaluation](benchmarks/README.md) recorded 3 joint passes for CPU MiniLM cosine ranking and 0 for the first-action policy. The MiniLM total includes one unfinished trial. These are local baselines on authored synthetic tasks.
 - [Recording signatures, local inference and the editor](docs/guide.md) are available in the source build. CI packs a tarball and installs it in an empty project. No npm registry publication is implied.
 
 ## The illustrated experiments
