@@ -6,7 +6,7 @@ import {
   writeFileSync,
   copyFileSync,
 } from "node:fs";
-import { load, evaluate, train } from "./dist/index.js";
+import { load, evaluate, train, library } from "./dist/index.js";
 const cases = [];
 for (const file of readdirSync("experiments").sort()) {
   const def = load(readFileSync("experiments/" + file, "utf8"));
@@ -28,6 +28,7 @@ await build({
   minify: true,
   target: "es2022",
   define: {
+    LAB: JSON.stringify(library()),
     TEMPLATE: JSON.stringify(
       load(readFileSync("examples/dispatch.yaml", "utf8")),
     ),

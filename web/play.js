@@ -1,3 +1,4 @@
+import { setupCatalog } from "./catalog.js";
 import { setup } from "./studio.js";
 import { verifyRecording } from "../dist/proof.js";
 const escapeText = (s) =>
@@ -70,6 +71,8 @@ $("dialog button").onclick = () => $("dialog").close();
 const library = BUILTINS;
 const builtinCount = library.length;
 const custom = () => +picker.value >= builtinCount;
+const catalog = LAB;
+library.push(...catalog.slice(builtinCount));
 const picker = $("#case");
 for (const [i, t] of library.entries())
   picker.add(
@@ -129,6 +132,14 @@ function start(index = +picker.value, initial) {
       "Evidence",
       "Idempotency",
     ].at(index) || "Custom experiment");
+  const entry = catalog[index];
+  if (entry)
+    $(".tag").textContent =
+      String(index + 1).padStart(3, "0") +
+      " / " +
+      entry.difficulty +
+      " / " +
+      entry.capability;
   $(".intro p").textContent = def.task;
   $("#special").textContent =
     def.id === "booking"
@@ -702,4 +713,6 @@ $("#ask").onclick = async () => {
     $("#ask").disabled = false;
   }
 };
+setupCatalog(catalog, (index) => start(index));
+$("#browse").addEventListener("click", stop);
 start(0);

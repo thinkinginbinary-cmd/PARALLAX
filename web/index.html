@@ -30,6 +30,7 @@
       <div class="rail">
         <label for="case">Experiment</label
         ><select id="case"></select
+        ><button id="browse">Browse 100</button
         ><button id="builder">Builder</button
         ><button id="arena">AI Arena</button
         ><button id="save">Export run</button
@@ -159,7 +160,7 @@
       </div>
     </dialog>
     <footer>
-      PARALLAX / 0.2
+      PARALLAX / 0.3
       <a href="https://github.com/thinkinginbinary-cmd/PARALLAX"
         >Source &amp; SDK</a
       ><a
@@ -189,6 +190,42 @@
           ><button value="cancel" formnovalidate>Cancel</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="catalog" aria-labelledby="indexTitle">
+      <div class="row">
+        <h2 id="indexTitle">Experiment index</h2>
+        <button id="exitCatalog">Close</button>
+      </div>
+      <div id="filter">
+        <label
+          >Search<input id="find" type="search" placeholder="Title or task"
+        /></label>
+        <label
+          >Difficulty<select id="difficulty">
+            <option value="">All levels</option>
+          </select></label
+        >
+        <label
+          >Failure category<select id="category">
+            <option value="">All categories</option>
+          </select></label
+        >
+        <label
+          >Capability<select id="capability">
+            <option value="">All capabilities</option>
+          </select></label
+        >
+        <label
+          >Split<select id="split">
+            <option value="">All splits</option>
+          </select></label
+        >
+      </div>
+      <div class="row">
+        <output id="found" aria-live="polite"></output
+        ><button id="clear">Clear filters</button>
+      </div>
+      <div id="matches"></div>
     </dialog>
     <script src="city.js"></script>
     <script src="play.js"></script>

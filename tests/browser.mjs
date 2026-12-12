@@ -208,6 +208,25 @@ try {
   await p.waitForFunction(
     () => document.querySelector("#step").textContent === "1 / 1",
   );
+  await click("#browse");
+  assert.equal(await p.locator("#matches button").count(), 100);
+  await p.selectOption("#difficulty", "Advanced");
+  await p.selectOption("#category", "Memory failures");
+  await p.selectOption("#capability", "Entity binding");
+  await p.selectOption("#split", "heldout");
+  assert.equal(await p.locator("#matches button").count(), 1);
+  await click("#matches button");
+  assert.equal(await p.textContent("h1"), "Nested Projects");
+  await p.setViewportSize({ width: 360, height: 800 });
+  await click("#browse");
+  await click("#clear");
+  await p.fill("#find", "escrow");
+  assert.equal(await p.locator("#matches button").count(), 1);
+  assert.ok(
+    await p.locator("#catalog").evaluate((n) => n.scrollWidth <= n.clientWidth),
+  );
+  await click("#matches button");
+  await check();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed");
 } finally {
