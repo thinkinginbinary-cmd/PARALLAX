@@ -1,8 +1,16 @@
 # PARALLAX
 
-**Record an agent's tool calls. Find the smallest tested fault combination that breaks an application invariant. Save it as a regression test.**
+**Open-source AI reliability testing for workflows that book, pay, schedule and ship.**
 
-[Five-minute integration](docs/runtime.md) · [Runtime SDK](src/runtime.ts) · [Replay guarantees](docs/runtime-safety.md) · [Related projects](docs/runtime-landscape.md) · [Educational playground](https://parallax-booking-lab-73.raheel-4364.chatgpt.site)
+A hotel booking times out. Retrying could leave the guest with two rooms and a **$360 charge**. Assuming it worked could leave them with no room at all. PARALLAX lets you test both possibilities before a customer finds out.
+
+[Watch the 60-second film](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/#watch) · [Try the playground](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/) · [Five-minute integration](docs/runtime.md) · [Run locally](#run-it-locally)
+
+[![Booking demo. Retrying solves one of two worlds. Rewind, check hotel records and reserve only the missing room to solve both.](docs/media/parallax.gif)](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/#watch)
+
+**Bring your own workflow.** Record tool calls, replay failures against a local test environment and turn a costly mistake into a regression test. Start with a lost refund confirmation, an outdated calendar or a meeting bot that keeps retrying instead of handing off to a person.
+
+[Runtime SDK](src/runtime.ts) · [Replay guarantees](docs/runtime-safety.md) · [Related projects](docs/runtime-landscape.md)
 
 ![Simulation checks](https://github.com/thinkinginbinary-cmd/PARALLAX/actions/workflows/ci.yml/badge.svg)
 
