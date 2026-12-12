@@ -6,3 +6,5 @@ export * from "./catalog.js";
 export * from "./discovery.js";
 export * from "./batch.js";
 export * from "./library.js";
+export * from "./tools.js";
+export * from "./reproduce.js";
