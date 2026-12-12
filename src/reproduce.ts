@@ -102,3 +102,25 @@ export async function reproduce(
   }
   throw Error("No failure met both reproduction thresholds");
 }
+
+export function regressionSource(
+  finding: Awaited<ReturnType<typeof reproduce>>,
+) {
+  const { family } = finding;
+  return `import test from "node:test"
+import assert from "node:assert/strict"
+import {resolve} from "node:path"
+import {pathToFileURL} from "node:url"
+const {toolTrial,policy}=await import(pathToFileURL(resolve(process.env.PARALLAX_SDK||"dist/index.js")))
+const family=${JSON.stringify(family)}, conditions=${JSON.stringify(finding.conditions)}
+const factory=process.env.AGENT?(await import(pathToFileURL(resolve(process.env.AGENT)))).default:policy(family,"verify")
+test("no recurrence across frozen confirmation seeds",async()=>{
+ for(const seed of ${JSON.stringify(finding.confirmation.map((r) => r.seed))}){
+ for(const faults of [[],conditions]){
+ const r=await toolTrial(family,seed,faults,factory)
+ assert.equal(r.passed,true,seed+" "+r.failure)
+ }
+ }
+})
+`;
+}

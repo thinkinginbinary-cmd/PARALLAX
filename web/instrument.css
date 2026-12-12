@@ -1174,3 +1174,85 @@ article {
     font-size: 23px;
   }
 }
+#discovery {
+  width: min(800px, 96%);
+  max-height: 92dvh;
+  padding: clamp(12px, 3vw, 28px);
+}
+#discovery h2 {
+  font:
+    normal clamp(30px, 4vw, 46px) Georgia,
+    serif;
+  margin: 18px 0 0;
+}
+#discovery p {
+  line-height: 1.4;
+}
+#discovery button {
+  width: auto;
+  padding: 10px 13px;
+}
+#discovery form button,
+#raceExport {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid;
+}
+#raceSearch {
+  background: var(--rust);
+  color: white;
+}
+.raceControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+#raceSeed {
+  border: 1px solid var(--rule);
+  width: 120px;
+  background: none;
+  padding: 10px;
+  font: 14px var(--mono);
+}
+#raceTracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--ink);
+  margin-bottom: 18px;
+}
+#raceTracks section {
+  padding: clamp(7px, 2vw, 17px);
+  overflow-wrap: anywhere;
+  font: 14px/1.4 var(--mono);
+}
+#raceTracks section + section {
+  border-left: 1px solid;
+}
+#raceTracks h3 {
+  margin: 0 0 12px;
+}
+#raceTracks section div {
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+}
+#raceTracks small {
+  display: block;
+  font: 14px/1.35 Arial;
+  margin-top: 4px;
+}
+#raceTracks strong {
+  display: block;
+  padding-top: 10px;
+}
+#raceTracks .verified {
+  color: var(--green);
+}
+#raceTracks .duplicate {
+  color: #9b371f;
+}
+#raceStep {
+  width: 100%;
+  accent-color: var(--rust);
+  margin: 10px 0 18px;
+}

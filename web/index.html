@@ -31,6 +31,7 @@
         <label for="case">Experiment</label
         ><select id="case"></select
         ><button id="browse">Browse 100</button
+        ><button id="discover">Find a failure</button
         ><button id="builder">Builder</button
         ><button id="arena">AI Arena</button
         ><button id="save">Export run</button
@@ -160,7 +161,7 @@
       </div>
     </dialog>
     <footer>
-      PARALLAX / 0.3
+      PARALLAX / 0.4
       <a href="https://github.com/thinkinginbinary-cmd/PARALLAX"
         >Source &amp; SDK</a
       ><a
@@ -226,6 +227,42 @@
         ><button id="clear">Clear filters</button>
       </div>
       <div id="matches"></div>
+    </dialog>
+    <dialog id="discovery" aria-labelledby="raceTitle">
+      <div class="row">
+        <span class="tag">Failure discovery / 01</span>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+      <h2 id="raceTitle">The second courier</h2>
+      <p>
+        A dispatch times out. While the agent waits, another courier may deliver
+        the parcel. Can we reproduce a double delivery?
+      </p>
+      <div class="raceControls">
+        <label
+          >Seed
+          <input
+            id="raceSeed"
+            type="number"
+            min="0"
+            max="4294967295"
+            required
+            value="42" /></label
+        ><button id="raceSearch">Run discovery</button>
+      </div>
+      <p id="raceReport" role="status"></p>
+      <div id="raceResult" hidden>
+        <div id="raceTracks"></div>
+        <label for="raceStep"
+          >Inspect turn <output id="raceTime"></output
+        ></label>
+        <input type="range" min="0" id="raceStep" />
+        <div class="raceControls">
+          <button id="raceTest">Test correction</button
+          ><button id="raceExport">Save regression test</button>
+        </div>
+        <p id="raceScore" role="status"></p>
+      </div>
     </dialog>
     <script src="city.js"></script>
     <script src="play.js"></script>

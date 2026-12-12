@@ -1,4 +1,9 @@
-import { reproduce, policy, toolTrial } from "../dist/index.js";
+import {
+  regressionSource,
+  reproduce,
+  policy,
+  toolTrial,
+} from "../dist/index.js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -24,25 +29,7 @@ writeFileSync(
   join(dir, "finding.json"),
   JSON.stringify({ spec, ...finding, repair }, null, 2),
 );
-writeFileSync(
-  join(dir, "regression.test.mjs"),
-  `import test from "node:test"
-import assert from "node:assert/strict"
-import {resolve} from "node:path"
-import {pathToFileURL} from "node:url"
-const {toolTrial,policy}=await import(pathToFileURL(resolve(process.env.PARALLAX_SDK||"dist/index.js")))
-const family=${JSON.stringify(family)}, conditions=${JSON.stringify(finding.conditions)}
-const factory=process.env.AGENT?(await import(pathToFileURL(resolve(process.env.AGENT)))).default:policy(family,"verify")
-test("no recurrence across frozen confirmation seeds",async()=>{
- for(const seed of ${JSON.stringify(finding.confirmation.map((r) => r.seed))}){
- for(const faults of [[],conditions]){
- const r=await toolTrial(family,seed,faults,factory)
- assert.equal(r.passed,true,seed+" "+r.failure)
- }
- }
-})
-`,
-);
+writeFileSync(join(dir, "regression.test.mjs"), regressionSource(finding));
 console.log(
   finding.explanation,
   finding.confirmed + "/" + finding.trials,

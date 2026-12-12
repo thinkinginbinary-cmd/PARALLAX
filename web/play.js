@@ -716,3 +716,4 @@ $("#ask").onclick = async () => {
 setupCatalog(catalog, (index) => start(index));
 $("#browse").addEventListener("click", stop);
 start(0);
+import "./discovery.js";

@@ -55,6 +55,30 @@ try {
     axe.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
   );
   assert.equal(axe.violations.length, 0);
+  await click("#discover");
+  await p.locator("#raceResult").waitFor({ state: "visible" });
+  assert.match(await p.innerText("#raceReport"), /14 of 24/);
+  await click("#raceTest");
+  await p.getByText(/Verification-first passed 24/).waitFor();
+  await capture("discovery");
+  await p.locator("#raceStep").focus();
+  await key("Home");
+  assert.doesNotMatch(await p.innerText("#raceTracks"), /Duplicate delivery/);
+  await key("End");
+  assert.match(await p.innerText("#raceTracks"), /Duplicate delivery/);
+  const [regression] = await Promise.all([
+    p.waitForEvent("download"),
+    click("#raceExport"),
+  ]);
+  assert.equal(regression.suggestedFilename(), "dispatch.test.mjs");
+  await p.setViewportSize({ width: 360, height: 760 });
+  assert.ok(
+    await p
+      .locator("#discovery")
+      .evaluate((d) => d.scrollWidth <= d.clientWidth),
+  );
+  await p.setViewportSize({ width: 1250, height: 1010 });
+  await key("Escape");
   await click("#guide");
   await key("Escape");
   await click("#sound");
