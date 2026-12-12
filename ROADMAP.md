@@ -1,5 +1,13 @@
 # PARALLAX roadmap
 
+## Implemented toward 0.4.0
+
+- [x] Seeded paired screening and fresh confirmation on existing graphs and new JSON tool protocols
+- [x] Minimal qualifying condition sets, readable event traces and generated regression checks
+- [x] Courier demonstration with interactive inspection and correction testing
+- [x] Frozen v0.3.0 graph digest, separate family holdouts, 283 synthetic rows and local Qwen pilot
+- [x] Contribution templates, local integration examples and launch copy
+
 ## Implemented in 0.3.0
 
 - [x] Cross-browser signed imports, including tamper rejection, and isolated clean package checks
@@ -14,8 +22,8 @@
 
 1. Have independent reviewers audit the domain assumptions and author additional solutions where policies are underspecified. Separate challenge authors from evaluators before making comparative claims.
 2. Add a private rotating test split and family-level holdouts. Keep the public 100 fixed and version graph hashes.
-3. Extend discovery to intermittent faults and agents with external state. Record reproducibility frequencies before reducing stochastic failures.
+3. Add longer delay distributions, multiple competing operations and explicit resets for external state. Evaluate false discovery rates under sampling noise and clustered family-level uncertainty.
 4. Test on physical mobile devices. Browser sizes in CI are emulated.
-5. External release decisions remain separate. Public GitHub publication of the draft, npm registry publication, Hugging Face hosting and paid model runs each require the appropriate authorization. No paid model scores are included.
+5. External release decisions remain separate. Public GitHub publication of 0.4.0, npm registry publication, Hugging Face hosting and paid model runs each require the appropriate authorization. No paid model scores are included.
 
 See [CHANGELOG](CHANGELOG.md) for 0.1 and 0.2 history.

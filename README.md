@@ -6,6 +6,34 @@
 
 ![Simulation checks](https://github.com/thinkinginbinary-cmd/PARALLAX/actions/workflows/ci.yml/badge.svg)
 
+## The second courier
+
+[Run failure discovery in your browser](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/#discovery) · [Five-minute setup](docs/quickstart.md) · [Study and limitations](docs/tool-trials.md)
+
+A dispatch times out. A second courier delivers the parcel before the first agent retries. **Which conditions caused a duplicate?** PARALLAX runs matched trials, removes unnecessary disruptions and generates a regression test for the correction.
+
+| Turn | Retry from memory | Verify before retrying |
+|---|---|---|
+| 1 | Read pending | Read pending |
+| 2 | Dispatch times out | Dispatch times out |
+| Between turns | Another courier delivers | Another courier delivers |
+| 3 | Write again | Read delivered status |
+| 4 | Duplicate delivery | One delivery verified |
+
+Seed 42 reproduced the duplicate in **14 of 24 fresh pairs** for the simulated mixed policy. No single disruption met the threshold. The corrected policy passed all 24 disrupted trials. Scrub the timelines, change the seed or save the test from **Find a failure**.
+
+```sh
+git clone https://github.com/thinkinginbinary-cmd/PARALLAX.git
+cd PARALLAX
+npm ci && npm run build
+npm run discovery
+AGENT=examples/courier.mjs node --test runs/discovery/regression.test.mjs
+```
+
+Use Node 22.13+ and a POSIX shell. [283 synthetic traces](research/README.md) include failures, controls, alternate actions and local CPU inference. The small Qwen pilot passed 0/8 held-out tool trials. The verification-first reference passed 8/8 on those same schedules. The reference knows the rules. These results describe a fixed simulation, with no commercial ranking.
+
+## Schrödinger’s Booking
+
 A hotel booking times out. In one world the hotel took the money. In the other the write never happened. Retrying creates a duplicate. Assuming success leaves a guest without a room.
 
 **Fork the timeout. Check the records. Book only where the reservation is missing.** The same decision policy now succeeds in both worlds.
@@ -115,6 +143,6 @@ The TypeScript engine runs independently of the browser. The browser uses bundle
 
 ## Scope
 
-PARALLAX measures declared finite-state outcomes. A designer supplies the possible histories, available actions and pass conditions. A successful run only covers those cases. A live model can choose different actions on another invocation. There is no public model ranking or inferred production incident data.
+PARALLAX measures declared outcomes in finite-state graphs and synthetic tool protocols. A designer supplies the possible histories, available actions and pass conditions. A successful run only covers those cases. A live model can choose different actions on another invocation. There is no public model ranking or inferred production incident data.
 
 [MIT](LICENSE) · Contributions welcome, especially experiments with a convincing wrong answer.

@@ -11,3 +11,5 @@ Start with a small counterexample. What two histories could produce the same obs
 Use fictional fixtures. Keep real customer data, provider secrets, local logs and private recordings out of commits, screenshots and issues. Never run untrusted agent modules. Hosted tests must be free of provider calls.
 
 For UI work keep the two initial drawings identical. Use paper, graphite, stone, burnt orange for warnings and muted green for verified outcomes. Preserve text alternatives and reduced motion. Update the experiment index, plate mapping and browser checks when adding a built-in case.
+
+Use the [experiment proposal](.github/ISSUE_TEMPLATE/experiment.md) and copy [the YAML example](examples/dispatch.yaml) for a standalone graph. Keep new families outside the frozen 100. Describe the observable evidence, budgets, negative controls and recovery in your pull request.

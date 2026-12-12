@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Automated agent failure discovery (unreleased)
+
+- Add repeat for existing graph agents and paired tool trials with control, screening and confirmation seeds.
+- Find minimal triggering schedules, inspect the courier interleaving and export regression tests.
+- Add a separate synthetic research dataset, frozen model calls and comparison scripts. Keep the original 100 graphs and splits fixed.
+- Publish v0.3.0 from the verified release candidate. Registry publication remains separate.
+
 ## 0.3.0 — PARALLAX-100
 
 - Browse 100 paired-world graphs across eight categories. Filter by capability, structural difficulty and split. The original seven illustrations and recorded challenges remain available.

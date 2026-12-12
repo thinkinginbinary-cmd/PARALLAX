@@ -1,6 +1,6 @@
-# PARALLAX 0.3 developer quick start
+# PARALLAX 0.4 developer quick start
 
-Use Node 22.13 or newer, Git and npm. Commands below use a POSIX shell. All examples are local. Use the full commit SHA attached to the release to reproduce a specific build.
+Use Node 22.13 or newer, Git and npm. Commands below use a POSIX shell. All examples are local. Use the full commit SHA from the desired revision to reproduce a specific build.
 
 ```sh
 git clone https://github.com/thinkinginbinary-cmd/PARALLAX.git
@@ -15,6 +15,29 @@ node examples/branch.mjs
 ```
 
 The build includes a static site at public/index.html. Open it directly or run `node dist/cli.js serve file:examples/agent.mjs 12` and open the loopback URL printed by the CLI. Use the Browse 100 menu to filter experiments by category, difficulty, tested capability and split. An imported custom graph has no in-scenario opponent. Use the seven illustrated tasks for recorded opponents.
+
+## Find a failure in five minutes
+
+```sh
+npm run discovery
+AGENT=examples/courier.mjs node --test runs/discovery/regression.test.mjs
+npm run study
+```
+
+Open runs/discovery/finding.json. Compare control, example and repair. The mixed baseline picks one of two policies at the start of each episode. The alternate courier fulfills the order during a timeout. The correction checks completion and guards the next write with the current revision. The generated test checks both clean and disrupted worlds across all confirmation seeds. Run from the checkout root. Without AGENT the test uses the reference correction.
+
+For your own tool agent, copy [courier.mjs](../examples/courier.mjs). Export a default factory accepting a uint32 seed and returning a decision function. It receives task and history and returns a JSON call or a promise. [Qwen](../examples/qwen-tools.mjs) demonstrates local instruction following. Use only trusted modules. A full search can invoke thousands of decisions.
+
+```sh
+node examples/discover-tools.mjs dispatch mixed runs/demo 42 24
+# To search your policy, replace mixed with file:relative/path.mjs
+node dist/cli.js repeat booking file:examples/mixed-booking.mjs runs/booking 42 24
+AGENT=examples/resilient.mjs node --test runs/booking/regression.test.mjs
+```
+
+For graph agents use a default decision function or an exported createAgent(seed) factory as in [mixed-booking.mjs](../examples/mixed-booking.mjs). With seed 42 this example confirms stale reads in 10/24 fresh pairs. Graph repeat freezes all confirmation definitions in report.json. Inspect the selected failure.json and repair.json in the playground. Tool traces use a separate schema. Use Find a failure to inspect the courier example.
+
+Cooperating agents should reset state and reuse their seed across matched conditions. Uncontrolled model sampling can still change decisions. Replaying the recording checks historical outcomes. Rerunning the agent tests current behavior. Exceptions abort the search. See [methodology](tool-trials.md) for thresholds and assumptions.
 
 ## Run a batch
 
@@ -63,6 +86,6 @@ A seed determines the order of the visible worlds, operation slots and per-opera
 
 - Data and tools are synthetic. Concurrency and external systems are represented by authored joint states. No real payment, permission change, scheduling action or third-party write occurs.
 - Difficulty measures shortest joint solution length. Foundation is at most two decisions, intermediate is three, advanced is four or more. This is a structural measure.
-- Discovery supports deterministic local agents that terminate within 12 steps. It searches up to 24 sampled fault sets by default. It finds the smallest subset of the first reproducing sample with the same per-world pass flags and messages. Edge pruning is greedy, not a proof of global minimality. An exception from an agent is not a verified policy failure.
+- The original discover command supports deterministic local agents that terminate within 12 steps. It searches up to 24 sampled fault sets by default. It finds the smallest subset of the first reproducing sample with the same per-world pass flags and messages. Edge pruning is greedy, not a proof of global minimality. An exception from an agent is not a verified policy failure.
 - Structural tests check solvability, counterexamples, graph ownership, scoring and observation boundaries. They do not replace domain review. Test splits are public and share design patterns.
 - See [dataset](../dataset/README.md), [provider setup](guide.md), [experiment schema](experiments.md) and [results](../benchmarks/README.md).
