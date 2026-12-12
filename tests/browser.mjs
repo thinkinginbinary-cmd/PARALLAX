@@ -168,11 +168,30 @@ try {
       buffer: Buffer.from(JSON.stringify(tape)),
     });
   }
+  console.log(
+    "Native Ed25519 capability:",
+    await p.evaluate(async (key) => {
+      try {
+        await crypto.subtle.importKey(
+          "raw",
+          Uint8Array.from(key.match(/../g), (x) => parseInt(x, 16)),
+          "Ed25519",
+          false,
+          ["verify"],
+        );
+        return true;
+      } catch (e) {
+        return e.name;
+      }
+    }, keypair.publicKey),
+  );
   await sendTape(signed);
   await p.locator("#proof").waitFor({ state: "visible" });
+  assert.equal(await p.textContent("#error"), "");
   signed.recording.agent = "tampered";
   await sendTape(signed);
   await p.locator("#error").waitFor({ state: "visible" });
+  assert.equal(await p.textContent("#proof"), "");
   await p.setViewportSize({ width: 1250, height: 1010 });
   await p.selectOption("#case", "0");
   await click("#encoder");

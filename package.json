@@ -29,6 +29,7 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
+    "@noble/curves": "^1.9.7",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
