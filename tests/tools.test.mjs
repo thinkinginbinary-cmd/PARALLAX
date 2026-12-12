@@ -90,3 +90,54 @@ test("generated regression runs in isolation", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+test("the paired runner rejects equal failure rates under uncontrolled randomness", async () => {
+  const { pairedSearch } = await import("../dist/index.js");
+  let i = 0;
+  await assert.rejects(
+    pairedSearch(
+      ["noise"],
+      async (_, c) => {
+        const passed = Boolean((i++ % 2) ^ c.length);
+        return { passed, failure: passed ? "" : "miss" };
+      },
+      42,
+      12,
+      0.25,
+    ),
+    /No failure/,
+  );
+});
+test("repeat on a frozen graph writes red and green regression checks", () => {
+  const dir = mkdtempSync(join(tmpdir(), "repeat-"));
+  try {
+    execFileSync(process.execPath, [
+      "dist/cli.js",
+      "repeat",
+      "booking",
+      "file:examples/optimistic.mjs",
+      dir,
+      "42",
+      "6",
+    ]);
+    const run = (agent) =>
+      execFileSync(
+        process.execPath,
+        ["--test", join(dir, "regression.test.mjs")],
+        {
+          env: {
+            ...process.env,
+            NODE_TEST_CONTEXT: undefined,
+            AGENT: "examples/" + agent + ".mjs",
+          },
+          stdio: "pipe",
+        },
+      );
+    assert.throws(
+      () => run("optimistic"),
+      (e) => e.status === 1 && e.stdout.toString().includes("failure at seed"),
+    );
+    assert.match(run("resilient").toString(), /pass 2/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

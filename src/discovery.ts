@@ -161,3 +161,85 @@ test('candidate handles minimized conditions',async()=>{
 `,
   );
 }
+
+import { pairedSearch } from "./reproduce.js";
+export async function repeatGraph(
+  entry: Entry,
+  create: (seed: number) => Agent | Promise<Agent>,
+  seed = 42,
+  trials = 24,
+  threshold = 0.25,
+) {
+  const finding = await pairedSearch(
+    faults,
+    async (id, conditions) => {
+      const { recording, metrics } = await evaluate(
+        vary(entry, id, conditions),
+        await create(id),
+        id,
+        "candidate",
+        12,
+      );
+      const failure = Simulation.replay(recording)
+        .observe()
+        .worlds.filter((w) => !w.pass)
+        .map((w) => w.message)
+        .sort()
+        .join(" / ");
+      return { seed: id, passed: metrics.robust, failure, recording };
+    },
+    seed,
+    trials,
+    threshold,
+  );
+  const failed = Simulation.replay(finding.example.recording);
+  const explanations = {
+    outage: "An operation became unavailable",
+    reorder: "Operation slots reversed",
+    stale: "A stale lookup required a fresh revision",
+    latency: "Operations took longer",
+  };
+  const explanation =
+    finding.conditions.map((k) => explanations[k]).join(". ") +
+    ". " +
+    finding.failure;
+  return { ...finding, explanation, ...counterfactual(failed) };
+}
+export function saveRepeated(
+  dir: string,
+  result: Awaited<ReturnType<typeof repeatGraph>>,
+) {
+  mkdirSync(dir, { recursive: true });
+  for (const [name, row] of Object.entries({
+    report: result,
+    failure: result.example.recording,
+    control: result.control.recording,
+    repair: result.repair,
+  }))
+    writeFileSync(join(dir, name + ".json"), JSON.stringify(row, null, 2));
+  writeFileSync(
+    join(dir, "regression.test.mjs"),
+    `import test from "node:test"
+import assert from "node:assert/strict"
+import {readFileSync} from "node:fs"
+import {resolve} from "node:path"
+import {pathToFileURL} from "node:url"
+const from=p=>import(pathToFileURL(resolve(p)))
+const {evaluate,Simulation}=await from(process.env.PARALLAX_SDK||"dist/index.js")
+const report=JSON.parse(readFileSync(new URL("report.json",import.meta.url)))
+test("recordings reproduce the problem and the repair",()=>{
+ assert.equal(Simulation.replay(report.example.recording).metrics().robust,false)
+ assert.equal(Simulation.replay(report.repair).metrics().robust,true)
+})
+test("corrected agent passes frozen controls and disruptions",async()=>{
+ assert.ok(process.env.AGENT,"Set AGENT to a local ESM agent path")
+ const agent=await from(process.env.AGENT)
+ for(const r of [...report.baseline,...report.confirmation]){
+ const decide=agent.createAgent?await agent.createAgent(r.seed):agent.default
+ const result=await evaluate(r.recording.experiment,decide,r.seed,"candidate",12)
+ assert.ok(result.metrics.robust,"failure at seed "+r.seed)
+ }
+})
+`,
+  );
+}

@@ -2,9 +2,7 @@ import {
   disruptions,
   toolTrial,
   type ToolFactory,
-  type Disruption,
   type Family,
-  type ToolRun,
 } from "./tools.js";
 import { random } from "./catalog.js";
 export function interval(hits: number, total: number) {
@@ -30,6 +28,39 @@ export async function reproduce(
   trials = 24,
   threshold = 0.25,
 ) {
+  const finding = await pairedSearch(
+    disruptions,
+    (id, conditions) => toolTrial(family, id, conditions, create),
+    seed,
+    trials,
+    threshold,
+  );
+  const { example, failure } = finding;
+  const explanation =
+    example.events
+      .map((e) => "Turn " + e.step + ": " + e.detail + ".")
+      .join(" ") +
+    " " +
+    failure +
+    " followed " +
+    example.history
+      .map((h) => h.call.tool + " (" + h.result + ")")
+      .join(" → ") +
+    ".";
+  return { family, ...finding, explanation };
+}
+export async function pairedSearch<
+  F extends string,
+  R extends { passed: boolean; failure: string },
+>(
+  disruptions: readonly F[],
+  play: (id: number, conditions: F[]) => Promise<R>,
+  seed: number,
+  trials: number,
+  threshold: number,
+) {
+  if (!disruptions.length || disruptions.length > 8)
+    throw Error("Expected one to eight conditions");
   if (
     !Number.isInteger(trials) ||
     trials < 2 ||
@@ -40,12 +71,14 @@ export async function reproduce(
   const rng = random(seed);
   const seeds = () =>
     Array.from({ length: trials }, () => Math.floor(rng() * 4294967296));
-  async function run(ids: number[], conditions: Disruption[]) {
-    const rows: ToolRun[] = [];
-    for (const id of ids)
-      rows.push(await toolTrial(family, id, conditions, create));
+  async function run(ids: number[], conditions: F[]) {
+    const rows: R[] = [];
+    for (const id of ids) rows.push(await play(id, conditions));
     return rows;
   }
+  // Reject agents that fail at comparable rates without the disruption.
+  const excess = (a: R[], b: R[]) =>
+    a.filter((r) => r.passed).length - b.filter((r) => r.passed).length;
   const ids = seeds(),
     control = await run(ids, []);
   const masks = Array.from({ length: 2 ** disruptions.length - 1 }, (_, i) =>
@@ -61,28 +94,24 @@ export async function reproduce(
     });
     search.push({ conditions, counts: Object.fromEntries(counts) });
     for (const [failure, count] of [...counts].sort((a, b) => b[1] - a[1])) {
-      if (count / trials < threshold) continue;
+      if (
+        count / trials < threshold ||
+        excess(control, rows) / trials < threshold
+      )
+        continue;
       const fresh = seeds();
       const base = await run(fresh, []),
         test = await run(fresh, conditions);
       const matches = test.filter(
         (r, i) => base[i].passed && r.failure === failure,
       );
-      if (matches.length / trials < threshold) continue;
+      if (
+        matches.length / trials < threshold ||
+        excess(base, test) / trials < threshold
+      )
+        continue;
       const example = matches[0];
-      const explanation =
-        example.events
-          .map((e) => "Turn " + e.step + ": " + e.detail + ".")
-          .join(" ") +
-        " " +
-        failure +
-        " followed " +
-        example.history
-          .map((h) => h.call.tool + " (" + h.result + ")")
-          .join(" → ") +
-        ".";
       return {
-        family,
         seed,
         trials,
         threshold,
@@ -91,8 +120,8 @@ export async function reproduce(
         search,
         screenHits: count,
         confirmed: matches.length,
+        netIncrease: excess(base, test) / trials,
         interval95: interval(matches.length, trials),
-        explanation,
         example,
         control: base[test.indexOf(example)],
         confirmation: test,

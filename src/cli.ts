@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 import { library } from "./library.js";
 import { batch, writeDataset } from "./batch.js";
-import { discover, saveDiscovery } from "./discovery.js";
+import {
+  discover,
+  saveDiscovery,
+  repeatGraph,
+  saveRepeated,
+} from "./discovery.js";
 import { audit } from "./catalog.js";
 import type { Usage } from "./agents.js";
 import { serve } from "./local.js";
@@ -93,6 +98,30 @@ async function main() {
       }),
     );
     if (errors) process.exitCode = 2;
+    return;
+  }
+  if (cmd === "repeat" && path) {
+    const [spec, dir, seed = "42", trials = "24"] = agents;
+    const entry = library().find((d) => d.id === path);
+    if (!entry || !dir || !spec?.startsWith("file:"))
+      throw Error("Expected repeat ID file:agent directory [seed] [trials]");
+    const mod = await import(pathToFileURL(resolve(spec.slice(5))).href);
+    const r = await repeatGraph(
+      entry,
+      (id) => (mod.createAgent ? mod.createAgent(id) : mod.default),
+      Number(seed),
+      Number(trials),
+    );
+    saveRepeated(dir, r);
+    console.log(
+      JSON.stringify({
+        conditions: r.conditions,
+        confirmed: r.confirmed,
+        trials: r.trials,
+        interval95: r.interval95,
+        explanation: r.explanation,
+      }),
+    );
     return;
   }
   if (cmd === "discover" && path) {
