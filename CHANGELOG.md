@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — Runtime integration (unreleased)
+
+- Add explicit local capture and isolated replay of wrapped tools, scoped JSON HTTP and MCP interactions. Version and redact portable runtime traces.
+- Generate candidate API disruptions from observations. Search paired subsets and compare stored outcomes across agent, model, prompt and tool versions.
+- Demonstrate lost responses and stale verification with an independent HTTP worker, SQLite state, local timelines and executable regression checks.
+- Add an in-memory MCP SDK proof and regression tests. The SDK dependency is development-only.
+
 ## 0.4.0 — Automated agent failure discovery (unreleased)
 
 - Add repeat for existing graph agents and paired tool trials with control, screening and confirmation seeds.

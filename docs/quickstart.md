@@ -1,4 +1,6 @@
-# PARALLAX 0.4 developer quick start
+# Graph benchmark and playground quick start
+
+For an existing application, start with [runtime integration](runtime.md).
 
 Use Node 22.13 or newer, Git and npm. Commands below use a POSIX shell. All examples are local. Use the full commit SHA from the desired revision to reproduce a specific build.
 

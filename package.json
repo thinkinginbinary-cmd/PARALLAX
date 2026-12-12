@@ -1,7 +1,7 @@
 {
   "name": "parallax-lab",
-  "version": "0.4.0",
-  "description": "Counterfactual reliability experiments for agents",
+  "version": "0.5.0",
+  "description": "Record agent tools, replay API failures and test recovery against application invariants",
   "main": "./dist/index.js",
   "directories": {
     "doc": "docs",
@@ -18,7 +18,9 @@
     "prepack": "npm run build",
     "prepublishOnly": "npm test && npm run test:package",
     "study": "node benchmarks/tools.mjs",
-    "discovery": "node examples/discover-tools.mjs"
+    "discovery": "node examples/discover-tools.mjs",
+    "runtime": "node examples/fulfillment/demo.mjs",
+    "runtime:mcp": "node examples/mcp-runtime.mjs"
   },
   "keywords": [
     "agent-evaluation",

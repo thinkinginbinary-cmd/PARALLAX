@@ -40,7 +40,14 @@ try {
   run("node", [
     "--input-type=module",
     "-e",
-    "import {Simulation,keys} from 'parallax-lab'; await keys()",
+    `import {Simulation,keys,recordRuntime,replayRuntime} from 'parallax-lab'
+    import assert from 'node:assert/strict'
+    await keys()
+    const rec=recordRuntime({versions:{agent:'app',model:'local',prompt:'p1',tools:'v1'},fields:['n']})
+    await rec.tool('double',{},({n})=>({n:n*2}))({n:3})
+    const player=replayRuntime(rec.trace())
+    assert.deepEqual(await player.tool('double')({n:3}),{n:6})
+    player.assertConsumed()`,
   ]);
   const version = JSON.parse(
     readFileSync(

@@ -1,12 +1,57 @@
 # PARALLAX
 
-**One observation. Two possible worlds. Can your agent make a decision that works in both?**
+**Record an agent's tool calls. Find the smallest tested fault combination that breaks an application invariant. Save it as a regression test.**
 
-[Play the experiments](https://parallax-booking-lab-73.raheel-4364.chatgpt.site) · [SDK & CLI](docs/guide.md) · [Write an experiment](docs/experiments.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
+[Five-minute integration](docs/runtime.md) · [Runtime SDK](src/runtime.ts) · [Replay guarantees](docs/runtime-safety.md) · [Related projects](docs/runtime-landscape.md) · [Educational playground](https://parallax-booking-lab-73.raheel-4364.chatgpt.site)
 
 ![Simulation checks](https://github.com/thinkinginbinary-cmd/PARALLAX/actions/workflows/ci.yml/badge.svg)
 
-## The second courier
+## Can your agent safely retry a successful request?
+
+A worker places one order through HTTP. SQLite commits it, but the response is lost. The worker checks before retrying. A stale read says there are no orders, so the worker submits a second one.
+
+| Intervention | Original worker | Stable request key |
+|---|---|---|
+| Clean run | One order | One order |
+| Lost response alone | One order | One order |
+| Stale second read alone | No retry needed | No retry needed |
+| Both together | Two orders | One order |
+
+The worker and server [run independently](examples/fulfillment/server.mjs). PARALLAX wraps their actual JSON client and tool function. An isolated SQLite handler supplies the business semantics for alternative executions. No experiment graph is required.
+
+## Run it locally
+
+Use Node 22.13+ and a fresh output directory. The demo uses only loopback HTTP, built-in SQLite and deterministic application logic. No model or account is required.
+
+```sh
+git clone https://github.com/thinkinginbinary-cmd/PARALLAX.git
+cd PARALLAX
+npm ci
+npm run build
+npm run runtime -- runs/orders
+node --test runs/orders/regression.test.mjs
+```
+
+Open **runs/orders/timeline.html** to compare the two execution paths. To see the original failure, run `CANDIDATE=original node --test runs/orders/regression.test.mjs` in a POSIX shell. It should exit 1 and report a duplicate order.
+
+The example confirmed the failure on 12 of 12 disrupted keys. All 12 clean controls and all 12 corrected interventions passed. These deterministic trials vary the request identifier. They do not estimate model performance or incident frequency.
+
+## Connect an existing application
+
+1. Wrap an async object-input tool with `rec.tool(name, schema, fn)` or inject `rec.fetch` for explicitly authorized routes.
+2. Capture a successful test execution with public agent, model, prompt and tool version tags. Choose safe fields to retain.
+3. Replay recorded responses offline. Supply a local contract for writes and new branches. Assert business state independently of agent claims.
+4. Search paired trials, freeze the baseline and compare a changed implementation. Run the generated test in CI.
+
+[Copy a complete integration](docs/runtime.md) · [SQLite replay adapter](examples/fulfillment/replay.mjs) · [MCP interception proof](examples/mcp-runtime.mjs) · [Contribute](CONTRIBUTING.md)
+
+**Scope and privacy.** Recording runs real operations. Replay has no live fallback at the wrapped boundary. It cannot block network access from unrelated application code. Only use trusted modules and sanitized test data. Review [the safety guide](docs/runtime-safety.md) before recording. The v0.5 work is available from source. Formal v0.4 and v0.5 releases are pending approval.
+
+## Benchmark and educational playground
+
+The original graph engine, PARALLAX-100, recorded experiments and tool studies remain available. [Graph quick start](docs/quickstart.md) · [Write an experiment](docs/experiments.md) · [Roadmap](ROADMAP.md)
+
+### The second courier
 
 [Run failure discovery in your browser](https://parallax-booking-lab-73.raheel-4364.chatgpt.site/#discovery) · [Five-minute setup](docs/quickstart.md) · [Study and limitations](docs/tool-trials.md)
 
@@ -143,6 +188,6 @@ The TypeScript engine runs independently of the browser. The browser uses bundle
 
 ## Scope
 
-PARALLAX measures declared outcomes in finite-state graphs and synthetic tool protocols. A designer supplies the possible histories, available actions and pass conditions. A successful run only covers those cases. A live model can choose different actions on another invocation. There is no public model ranking or inferred production incident data.
+The educational benchmarks measure declared outcomes in finite-state graphs and synthetic tool protocols. A designer supplies the possible histories, available actions and pass conditions. A successful run only covers those cases. A live model can choose different actions on another invocation. There is no public model ranking or inferred production incident data.
 
 [MIT](LICENSE) · Contributions welcome, especially experiments with a convincing wrong answer.
