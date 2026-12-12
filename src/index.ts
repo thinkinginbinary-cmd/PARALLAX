@@ -9,3 +9,4 @@ export * from "./library.js";
 export * from "./tools.js";
 export * from "./reproduce.js";
 export * from "./runtime.js";
+export * from "./runtime-study.js";
