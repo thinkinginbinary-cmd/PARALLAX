@@ -9,10 +9,10 @@ const id = z
   .string()
   .regex(/^[a-zA-Z0-9._:-]{1,100}$/)
   .refine((s) => !secretValue.test(s), "Use a public identifier");
-const config = z
+export const runtimeVersions = z
   .object({ agent: id, prompt: id, model: id, tools: id })
   .strict();
-export type Versions = z.infer<typeof config>;
+export type Versions = z.infer<typeof runtimeVersions>;
 const span = z
   .object({
     id: z.number().int().positive(),
@@ -31,7 +31,7 @@ const span = z
 const format = z
   .object({
     format: z.literal("parallax.runtime.v1"),
-    versions: config,
+    versions: runtimeVersions,
     events: z.array(span).max(10000),
   })
   .strict();
@@ -133,7 +133,7 @@ async function body(req: Request) {
   return req.clone().json();
 }
 export function recordRuntime(options: CaptureOptions) {
-  const versions = config.parse(options.versions);
+  const versions = runtimeVersions.parse(options.versions);
   const scope = new AsyncLocalStorage<number>(),
     events: Interaction[] = [];
   const clean = scrubber(options),
@@ -206,7 +206,7 @@ export function recordRuntime(options: CaptureOptions) {
     ) {
       return (input: A) => run(kind, name, schema, input, () => fn(input));
     },
-    fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+    fetch: async (input: Request | string | URL, init?: RequestInit) => {
       const req = new Request(input, init),
         name = resolve(req);
       return run(
@@ -229,26 +229,30 @@ export type Sandbox = (request: {
   args: unknown;
   occurrence: number;
 }) => unknown | Promise<unknown>;
-export type Change = {
-  name: string;
-  at?: number;
-  effect:
-    | "lost"
-    | "offline"
-    | "malformed"
-    | "rate"
-    | "denied"
-    | "delay"
-    | "incomplete"
-    | "drift"
-    | "stale"
-    | "contradiction"
-    | "concurrent";
-  ms?: number;
-  field?: string;
-  to?: string;
-  value?: Json;
-};
+export const runtimeChange = z
+  .object({
+    name: id,
+    at: z.number().int().positive().optional(),
+    effect: z.enum([
+      "lost",
+      "offline",
+      "malformed",
+      "rate",
+      "denied",
+      "delay",
+      "incomplete",
+      "drift",
+      "stale",
+      "contradiction",
+      "concurrent",
+    ]),
+    ms: z.number().int().min(0).max(10000).optional(),
+    field: z.string().optional(),
+    to: z.string().optional(),
+    value: z.json().optional(),
+  })
+  .strict();
+export type Change = z.infer<typeof runtimeChange>;
 export type ReplayOptions = {
   routes?: Route[];
   changes?: Change[];
@@ -266,24 +270,10 @@ export function replayRuntime(
     options.boundary === "http" ? e.kind === "http" : e.parent === null,
   );
   const counts = new Map<string, number>();
-  const changes = structuredClone(options.changes ?? []);
+  const checked = z.array(runtimeChange).safeParse(options.changes ?? []);
+  if (!checked.success) throw Error("Unknown effect or invalid parameters");
+  const changes = checked.data;
   for (const c of changes) {
-    if (
-      ![
-        "lost",
-        "offline",
-        "malformed",
-        "rate",
-        "denied",
-        "delay",
-        "incomplete",
-        "drift",
-        "stale",
-        "contradiction",
-        "concurrent",
-      ].includes(c.effect)
-    )
-      throw Error("Unknown effect");
     if (
       !options.sandbox &&
       (c.at ?? 1) > tape.filter((e) => e.name === c.name).length
@@ -416,7 +406,7 @@ export function replayRuntime(
     tool<A, R = unknown>(name: string, kind: "tool" | "mcp" = "tool") {
       return (args: A) => play(kind, name, args) as Promise<R>;
     },
-    fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+    fetch: async (input: Request | string | URL, init?: RequestInit) => {
       const req = new Request(input, init);
       return (await play(
         "http",

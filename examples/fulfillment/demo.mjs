@@ -8,7 +8,8 @@ import {
   saveTrace,
   loadTrace,
   discoverRuntime,
-  compareRuntime,
+  freezeRuntime,
+  compareFrozen,
   runtimeRegression,
 } from "../../dist/index.js";
 import { worker, client, openOrders } from "./app.mjs";
@@ -66,7 +67,9 @@ strict.assertConsumed();
 const baseline = makeVariant(trace, "original"),
   candidate = makeVariant(trace, "fixed");
 const result = await discoverRuntime(trace, baseline);
-const report = await compareRuntime(result.plans, baseline, candidate);
+const frozen = await freezeRuntime(result.plans, baseline);
+write("baseline.json", JSON.stringify(frozen, null, 2));
+const report = await compareFrozen(frozen, candidate);
 write("discovery.json", JSON.stringify(result, null, 2));
 write("comparison.json", JSON.stringify(report, null, 2));
 write("regression.test.mjs", runtimeRegression(result.plans));

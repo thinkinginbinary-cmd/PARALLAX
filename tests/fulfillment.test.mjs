@@ -78,3 +78,33 @@ test("changes to prompts and actions are reported separately from failures", asy
   assert.equal(r.candidate.prompt, "p2");
   assert.equal(r.introduced, 0);
 });
+test("a serialized baseline needs no original implementation to detect prompt drift", async () => {
+  const { freezeRuntime, compareFrozen } = await import("../dist/index.js");
+  const versions = {
+    agent: "worker",
+    prompt: "v1",
+    model: "rule",
+    tools: "v2",
+  };
+  const snapshot = JSON.parse(
+    JSON.stringify(
+      await freezeRuntime([{ seed: 1, changes: [] }], {
+        versions,
+        run: async () => ({ passed: true, failure: "", steps: ["verified"] }),
+      }),
+    ),
+  );
+  const candidate = {
+    versions: { ...versions, prompt: "v2" },
+    run: async (plan) => {
+      assert.deepEqual(plan, { seed: 1, changes: [] });
+      return { passed: false, failure: "duplicate", steps: ["retry"] };
+    },
+  };
+  const result = await compareFrozen(snapshot, candidate);
+  assert.equal(result.introduced, 1);
+  assert.equal(result.baseline.prompt, "v1");
+  await assert.rejects(
+    compareFrozen({ ...snapshot, format: "unknown" }, candidate),
+  );
+});

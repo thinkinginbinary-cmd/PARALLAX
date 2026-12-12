@@ -1,6 +1,9 @@
+import { z } from "zod";
 import { pairedSearch } from "./reproduce.js";
 import {
   parseTrace,
+  runtimeVersions,
+  runtimeChange,
   type RuntimeTrace,
   type Versions,
   type Change,
@@ -100,19 +103,61 @@ export async function discoverRuntime(
     ),
   };
 }
+const snapshotSchema = z
+  .object({
+    format: z.literal("parallax.baseline.v1"),
+    versions: runtimeVersions,
+    rows: z
+      .array(
+        z
+          .object({
+            seed: z.number().int().min(0).max(0xffffffff),
+            changes: z.array(runtimeChange),
+            steps: z.array(z.string()),
+            passed: z.boolean(),
+            failure: z.string(),
+          })
+          .strict()
+          .refine((r) => r.passed === !r.failure),
+      )
+      .min(1),
+  })
+  .strict();
+export async function freezeRuntime(
+  plans: RuntimeCase[],
+  baseline: RuntimeVariant,
+) {
+  const rows = [];
+  for (const plan of plans) rows.push(await trial(baseline, plan));
+  return snapshotSchema.parse({
+    format: "parallax.baseline.v1",
+    versions: baseline.versions,
+    rows,
+  });
+}
 export async function compareRuntime(
   plans: RuntimeCase[],
   baseline: RuntimeVariant,
   candidate: RuntimeVariant,
 ) {
+  return compareFrozen(await freezeRuntime(plans, baseline), candidate);
+}
+export async function compareFrozen(
+  snapshot: unknown,
+  candidate: RuntimeVariant,
+) {
+  const baseline = snapshotSchema.parse(snapshot);
+  const versions = runtimeVersions.parse(candidate.versions);
   const rows: {
     status: string;
     before: RuntimeCase & RuntimeOutcome;
     after: RuntimeCase & RuntimeOutcome;
   }[] = [];
-  for (const plan of plans) {
-    const before = await trial(baseline, plan),
-      after = await trial(candidate, plan);
+  for (const before of baseline.rows) {
+    const after = await trial(candidate, {
+      seed: before.seed,
+      changes: before.changes,
+    });
     const status =
       before.passed && !after.passed
         ? "introduced"
@@ -127,7 +172,7 @@ export async function compareRuntime(
   const count = (key: string) => rows.filter((r) => r.status === key).length;
   return {
     baseline: baseline.versions,
-    candidate: candidate.versions,
+    candidate: versions,
     introduced: count("introduced"),
     resolved: count("resolved"),
     changed: count("changed"),
