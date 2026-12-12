@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { load } from "./index.js";
+import { load } from "./loader.js";
 import { compile, describe } from "./catalog.js";
 const metadata: Record<string, [string, string]> = {
   booking: ["Transactions", "Reconciliation"],

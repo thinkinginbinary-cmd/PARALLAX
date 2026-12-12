@@ -5,11 +5,18 @@ import {
   type View,
 } from "./engine.js";
 export type Provider = "openai" | "anthropic";
+export type Usage = {
+  model: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  costUSD: number | null;
+};
 export function model(
   provider: Provider,
   modelId: string,
   apiKey: string,
   request: typeof fetch = fetch,
+  onUsage?: (usage: Usage) => void,
 ): Agent {
   if (!modelId || !apiKey || !["anthropic", "openai"].includes(provider))
     throw Error("Missing provider, model or API key");
@@ -46,6 +53,16 @@ export function model(
     );
     if (!response.ok) throw Error(provider + " HTTP " + response.status);
     const out = await response.json();
+    const amount = (n: unknown) =>
+      typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : null;
+    onUsage?.({
+      model: typeof out.model === "string" ? out.model : modelId,
+      inputTokens: amount(out.usage?.input_tokens ?? out.usage?.prompt_tokens),
+      outputTokens: amount(
+        out.usage?.output_tokens ?? out.usage?.completion_tokens,
+      ),
+      costUSD: amount(out.usage?.cost_usd),
+    });
     const id = anthropic
       ? out.content?.[0]?.text
       : out.choices?.[0]?.message?.content;

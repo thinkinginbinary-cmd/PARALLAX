@@ -1,5 +1,5 @@
 import { define } from "../dist/engine.js";
-import { load } from "../dist/index.js";
+import { load } from "../dist/loader.js";
 const $ = (q) => document.querySelector(q);
 function el(tag, text, cls) {
   const e = document.createElement(tag);

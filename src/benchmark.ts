@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { evaluate, type Agent } from "./engine.js";
-import { load } from "./index.js";
+import { load } from "./loader.js";
 export async function benchmark(
   folder: string,
   spec: string,

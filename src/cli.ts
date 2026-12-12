@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+import { library } from "./library.js";
+import { batch, writeDataset } from "./batch.js";
+import { discover, saveDiscovery } from "./discovery.js";
+import { audit } from "./catalog.js";
+import type { Usage } from "./agents.js";
 import { serve } from "./local.js";
 import { benchmark } from "./benchmark.js";
 import { keys, signRecording, verifyRecording } from "./proof.js";
@@ -14,7 +19,11 @@ import {
   type Agent,
   type Experiment,
 } from "./index.js";
-async function select(spec: string, d?: Experiment): Promise<Agent> {
+async function select(
+  spec: string,
+  d?: Experiment,
+  report?: (usage: Usage) => void,
+): Promise<Agent> {
   if (spec === "train") {
     if (!d) throw Error("In-scenario training is excluded from benchmarks");
     return train(d);
@@ -26,6 +35,8 @@ async function select(spec: string, d?: Experiment): Promise<Agent> {
       provider,
       name.join(":"),
       process.env[provider.toUpperCase() + "_API_KEY"] ?? "",
+      fetch,
+      report,
     );
   if (provider === "file") {
     const agent = (await import(pathToFileURL(resolve(name.join(":"))).href))
@@ -36,6 +47,72 @@ async function select(spec: string, d?: Experiment): Promise<Agent> {
 }
 async function main() {
   const [cmd, path, ...agents] = process.argv.slice(2);
+  if (cmd === "catalog") {
+    const rows = library().map(({ experiment, ...meta }) => ({
+      ...meta,
+      ...audit(experiment),
+    }));
+    console.log(JSON.stringify(rows, null, 2));
+    return;
+  }
+  if (cmd === "batch" && path) {
+    const [spec = "first", split = "all", list = "0", mode = "timed"] = agents;
+    if (!["stable", "timed"].includes(mode) || !/^\d+(,\d+)*$/.test(list))
+      throw Error(
+        "Expected comma-separated integer seeds and stable or timed mode",
+      );
+    const seeds = list.split(",").map(Number);
+    if (seeds.some((n) => n > 0xffffffff) || seeds.length > 100)
+      throw Error("Invalid seed count or range");
+    const commercial = /^(openai|anthropic):/.test(spec);
+    const entries = library().filter(
+      (d) => split === "all" || split === d.split,
+    );
+    if (commercial && process.env.PARALLAX_PAID_BATCH !== "approved")
+      throw Error("Paid batch requires explicit PARALLAX_PAID_BATCH=approved");
+    const rows = await batch(entries, {
+      model: spec.startsWith("file:")
+        ? "custom/" + spec.split("/").at(-1)
+        : spec,
+      origin: commercial
+        ? "external-provider"
+        : spec === "first"
+          ? "local-policy"
+          : "custom",
+      seeds,
+      stable: mode === "stable",
+      create: (report) => select(spec, undefined, report),
+    });
+    writeDataset(path, rows);
+    const errors = rows.filter((r) => !r.metrics.finished).length;
+    console.log(
+      JSON.stringify({
+        total: rows.length,
+        passed: rows.filter((r) => r.metrics.robust).length,
+        errors,
+      }),
+    );
+    if (errors) process.exitCode = 2;
+    return;
+  }
+  if (cmd === "discover" && path) {
+    const [spec, dir, seed = "0"] = agents;
+    const entry = library().find((d) => d.id === path);
+    if (!entry || !dir || !spec?.startsWith("file:"))
+      throw Error(
+        "Use an experiment ID, trusted local file:agent and output directory",
+      );
+    const report = await discover(entry, () => select(spec), Number(seed));
+    saveDiscovery(dir, report);
+    console.log(
+      JSON.stringify({
+        minimal: report.minimal,
+        states: [report.originalStates, report.reducedStates],
+        checkpoint: report.checkpoint,
+      }),
+    );
+    return;
+  }
   if (cmd === "serve" && path) {
     const limit = Number(agents[0] ?? 12);
     if (!Number.isInteger(limit) || limit < 1 || limit > 100)
@@ -98,7 +175,7 @@ async function main() {
   }
   if (!path || !["run", "compare", "check", "replay"].includes(cmd)) {
     console.log(
-      "parallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json\nparallax serve agent [call-budget]\nparallax bench folder agent [trials]\nparallax keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
+      "parallax catalog | batch dir agent split seeds [stable|timed] | discover id file:agent dir seed\nparallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json\nparallax serve agent [call-budget]\nparallax bench folder agent [trials]\nparallax keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
     );
     if (cmd !== "--help") process.exitCode = 2;
     return;
