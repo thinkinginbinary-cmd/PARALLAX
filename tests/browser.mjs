@@ -5,7 +5,7 @@ import { chromium, firefox, webkit } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 const engine = process.env.BROWSER || "chromium";
 const browser = await { chromium, firefox, webkit }[engine].launch(
   engine === "chromium"
@@ -71,6 +71,10 @@ try {
     click("#raceExport"),
   ]);
   assert.equal(regression.suggestedFilename(), "dispatch.test.mjs");
+  const code = await p.inputValue("#raceCode");
+  assert.match(code, /no recurrence across frozen confirmation seeds/);
+  if (process.env.CI)
+    assert.equal(readFileSync(await regression.path(), "utf8"), code);
   await p.setViewportSize({ width: 360, height: 760 });
   assert.ok(
     await p

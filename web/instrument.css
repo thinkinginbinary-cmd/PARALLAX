@@ -1256,3 +1256,13 @@ article {
   accent-color: var(--rust);
   margin: 10px 0 18px;
 }
+#raceCode {
+  display: block;
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid;
+  font: 13px var(--mono);
+  padding: 10px;
+  margin-top: 6px;
+}

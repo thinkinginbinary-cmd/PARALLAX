@@ -52,6 +52,7 @@ async function search() {
   const input = el("raceSeed");
   if (!input.reportValidity()) return;
   el("raceResult").hidden = true;
+  el("raceCopy").hidden = true;
   score.textContent = "";
   try {
     finding = await reproduce(
@@ -96,12 +97,17 @@ el("raceTest").onclick = async () => {
     " disrupted trials. The agent checked delivery status before retrying.";
 };
 el("raceExport").onclick = () => {
+  const code = el("raceCode");
+  code.value = regressionSource(finding);
+  el("raceCopy").hidden = false;
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
-    new Blob([regressionSource(finding)], { type: "text/javascript" }),
+    new Blob([code.value], { type: "text/javascript" }),
   );
   link.download = "dispatch.test.mjs";
   link.click();
+  code.focus();
+  code.select();
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
   score.textContent =
     "From the built checkout, run node --test dispatch.test.mjs. Set AGENT to a custom factory path to test your own policy.";
