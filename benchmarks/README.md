@@ -21,3 +21,9 @@ node benchmarks/record.mjs
 The optional encoder uses Xenova/all-MiniLM-L6-v2 on CPU, q8 ONNX SHA-256 afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1. It downloads on first use. For offline inference set PARALLAX_MODELS to a local models/ directory containing Xenova/all-MiniLM-L6-v2/ with tokenizer, configuration and onnx/model_quantized.onnx. This is the method used to collect these results.
 
 Each JSON row binds the exact input file by SHA-256. Replay tests recalculate scores. A run counts only when every world passes. Invalid outputs, timeouts and the eight-decision cap count as errors and remain in the denominator. The optional final integer specifies 1–100 trials. Seeds rotate world order, so repeated deterministic trials are correlated. Custom agents should be stateless or reset between trials. A custom file can read the filesystem. Only run trusted submissions. Report exact model versions and all errors. The protocol is a local evaluation, not a secure contest.
+
+## PARALLAX-100 protocol v1
+
+[Full held-out trajectories](minilm-heldout.jsonl) are a separate 22-task evaluation with seed 0 and a 12-action budget. The CPU MiniLM ranker solved 3 of 22 across all worlds. One run hit the decision budget and remains in the denominator. The [local first-action control](../dataset/data/test.jsonl) solved 0 of 22. These scores use shuffled operations, unlike the older six-probe evaluation above. The six original probes are part of these 22 and should not be counted again. The evaluator does not fine-tune the model. No paid endpoint was queried.
+
+After installing the optional dependencies described above, run `node benchmarks/heldout-run.mjs`. The frozen rows omit wall time. Model, preprocessing and runtime differences may change results.

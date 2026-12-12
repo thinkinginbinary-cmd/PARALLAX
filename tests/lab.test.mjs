@@ -132,7 +132,7 @@ test("seeded search minimizes an actual stale-view regression and generates a re
     spawnSync(process.execPath, ["--test", join(out, "regression.test.mjs")], {
       env: {
         ...process.env,
-          NODE_TEST_CONTEXT:undefined,
+        NODE_TEST_CONTEXT: undefined,
         AGENT: "examples/" + name + ".mjs",
         PARALLAX_SDK: resolve("dist/index.js"),
       },
@@ -143,4 +143,41 @@ test("seeded search minimizes an actual stale-view regression and generates a re
   assert.match(red.stdout, /false !== true/);
   const green = run("resilient");
   assert.equal(green.status, 0, green.stdout);
+});
+test("frozen dataset and encoder records match split, graph hash, observations, and outcomes", async () => {
+  const { createHash } = await import("node:crypto");
+  for (const [path, split] of [
+    ["dataset/data/train", "train"],
+    ["dataset/data/validation", "development"],
+    ["dataset/data/test", "heldout"],
+    ["benchmarks/minilm-heldout", "heldout"],
+  ]) {
+    const rows = readFileSync(path + ".jsonl", "utf8")
+      .trim()
+      .split("\n")
+      .map((s) => JSON.parse(s));
+    assert.deepEqual(
+      rows.map((r) => r.experiment),
+      items.filter((e) => e.split === split).map((e) => e.id),
+    );
+    for (const row of rows) {
+      assert.equal(row.split, split);
+      const d = vary(
+        items.find((e) => e.id === row.experiment),
+        row.seed,
+        row.mutations,
+      );
+      assert.equal(
+        row.graph_sha256,
+        createHash("sha256").update(JSON.stringify(d)).digest("hex"),
+      );
+      const sim = new Simulation(d, row.seed);
+      for (const step of row.steps) {
+        assert.deepEqual(sim.observe(), step.observation);
+        assert.deepEqual(sim.step(step.action).worlds, step.result);
+      }
+      assert.deepEqual(sim.metrics(), row.metrics);
+      assert.deepEqual(sim.observe().worlds, row.outcome);
+    }
+  }
 });
