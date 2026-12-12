@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run browser
+      - run: HOME="$(mktemp -d)" npm run browser
         env:
           BROWSER: ${{ matrix.browser }}
   package:
