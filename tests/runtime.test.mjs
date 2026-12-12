@@ -142,3 +142,29 @@ test("delayed completion, intermittent outages and sandbox interleaving", async 
   assert.equal((await w.tool("x")({})).value, 3);
   await assert.rejects(w.tool("unknown")({}), /miss/);
 });
+test("private dynamic keys and response logging failures never leak or retry a commit", async () => {
+  const r = recordRuntime({
+    ...opts,
+    redact: (path) => {
+      if (path.includes("value")) throw Error("private");
+      return false;
+    },
+  });
+  const input = { "private-user@example.org": 1, id: 42 };
+  let writes = 0;
+  const write = r.tool("write", {}, () => ({ value: ++writes }));
+  assert.equal((await write(input)).value, 1);
+  assert.equal(writes, 1);
+  const tape = r.trace();
+  assert.doesNotMatch(JSON.stringify(tape), /private/);
+  assert.equal(tape.events[0].result, "[redacted]");
+  await assert.rejects(replayRuntime(tape).tool("write")(input), /arguments/);
+  assert.throws(() =>
+    replayRuntime(tape, { changes: [{ name: "write", effect: "unknown" }] }),
+  );
+  assert.throws(() =>
+    replayRuntime(tape, {
+      changes: [{ name: "write", effect: "offline", at: 2 }],
+    }),
+  );
+});

@@ -54,7 +54,12 @@ async function trial(variant: RuntimeVariant, plan: RuntimeCase) {
     outcome.steps.some((s) => typeof s !== "string")
   )
     throw Error("Invalid runtime verdict");
-  return { ...plan, ...outcome };
+  return {
+    ...plan,
+    passed: outcome.passed,
+    failure: outcome.failure,
+    steps: [...outcome.steps],
+  };
 }
 export async function discoverRuntime(
   trace: RuntimeTrace,

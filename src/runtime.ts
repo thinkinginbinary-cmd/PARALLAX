@@ -3,7 +3,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 
-const id = z.string().regex(/^[a-zA-Z0-9._:-]{1,100}$/);
+const secretValue =
+  /Bearer\s|-----BEGIN |\S+@\S+\.|(?:sk-|gh[pousr]_|github_pat_|AKIA)[\w-]{12,}/i;
+const id = z
+  .string()
+  .regex(/^[a-zA-Z0-9._:-]{1,100}$/)
+  .refine((s) => !secretValue.test(s), "Use a public identifier");
 const config = z
   .object({ agent: id, prompt: id, model: id, tools: id })
   .strict();
@@ -73,22 +78,28 @@ function scrubber(options: CaptureOptions) {
     if (options.redact?.(path, value)) return hidden;
     if (value == null) return null;
     if (Array.isArray(value)) return value.map((v) => clean(v, path));
-    if (typeof value === "object")
-      return Object.fromEntries(
-        Object.entries(value).map(([k, v]) => [
-          k,
-          sensitive.test(k) || !allowed.has(k)
-            ? hidden
-            : clean(v, [...path, k]),
-        ]),
-      );
+    if (typeof value === "object") {
+      // Dynamic map keys can themselves contain private identifiers.
+      const kept: [string, Json][] = [];
+      for (const [k, v] of Object.entries(value)) {
+        if (
+          !allowed.has(k) ||
+          secretValue.test(k) ||
+          ["__proto__", "constructor", "prototype"].includes(k)
+        ) {
+          kept.push([hidden, hidden]);
+        } else
+          kept.push([k, sensitive.test(k) ? hidden : clean(v, [...path, k])]);
+      }
+      return Object.fromEntries(kept);
+    }
     if (!path.length) return hidden;
-    if (
-      typeof value === "string" &&
-      /Bearer\s|-----BEGIN |\S+@\S+\.|sk-[\w-]{12,}/i.test(value)
-    )
-      return hidden;
-    return z.json().parse(value);
+    if (typeof value === "string" && secretValue.test(value)) return hidden;
+    return typeof value === "string" ||
+      typeof value === "boolean" ||
+      (typeof value === "number" && Number.isFinite(value))
+      ? value
+      : hidden;
   }
   return clean;
 }
@@ -136,6 +147,7 @@ export function recordRuntime(options: CaptureOptions) {
     fn: () => Promise<T> | T,
     method?: string,
   ) {
+    if (events.length >= 10000) throw Error("Trace limit reached");
     const e: Interaction = {
       id: events.length + 1,
       parent: scope.getStore() ?? null,
@@ -153,18 +165,23 @@ export function recordRuntime(options: CaptureOptions) {
     const start = performance.now();
     try {
       const v = await scope.run(e.id, fn);
-      if (kind === "http") {
-        const res = v as Response;
-        let data: unknown = null;
-        if (res.body) {
-          try {
-            data = await res.clone().json();
-          } catch {
-            data = hidden;
+      try {
+        if (kind === "http") {
+          const res = v as Response;
+          let data: unknown = null;
+          if (res.body) {
+            try {
+              data = await res.clone().json();
+            } catch {
+              data = hidden;
+            }
           }
-        }
-        e.result = { status: res.status, body: clean(data) };
-      } else e.result = clean(v);
+          e.result = { status: res.status, body: clean(data) };
+        } else e.result = clean(v);
+      } catch {
+        // A logging failure after a successful write must not trigger a retry.
+        e.result = hidden;
+      }
       return v;
     } catch (err) {
       e.error =
@@ -252,6 +269,31 @@ export function replayRuntime(
   const changes = structuredClone(options.changes ?? []);
   for (const c of changes) {
     if (
+      ![
+        "lost",
+        "offline",
+        "malformed",
+        "rate",
+        "denied",
+        "delay",
+        "incomplete",
+        "drift",
+        "stale",
+        "contradiction",
+        "concurrent",
+      ].includes(c.effect)
+    )
+      throw Error("Unknown effect");
+    if (
+      !options.sandbox &&
+      (c.at ?? 1) > tape.filter((e) => e.name === c.name).length
+    )
+      throw Error("Mutation outside recording");
+    if (
+      new Set(tape.filter((e) => e.name === c.name).map((e) => e.kind)).size > 1
+    )
+      throw Error("Ambiguous mutation target");
+    if (
       !tape.some((e) => e.name === c.name) ||
       !Number.isSafeInteger(c.at ?? 1) ||
       (c.at ?? 1) < 1
@@ -310,6 +352,8 @@ export function replayRuntime(
               ? "AbortError"
               : "Error",
       });
+    if (!options.sandbox && e.result === hidden)
+      throw Error("Unavailable recorded result");
     const raw = options.sandbox
       ? await options.sandbox({
           event: structuredClone(e),
