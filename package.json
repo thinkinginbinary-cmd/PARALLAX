@@ -50,6 +50,7 @@
   "files": [
     "dist",
     "experiments",
+    "lab",
     "examples",
     "public",
     "benchmarks",

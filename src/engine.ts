@@ -58,10 +58,19 @@ export function define(data: unknown): Experiment {
   }
   if (visited.size !== Object.keys(d.nodes).length)
     throw Error("Unreachable node");
-  const exits = new Set([...visited].filter((k) => !d.nodes[k].actions.length));
-  for (let i = 0; i < visited.size; i++)
-    for (const k of visited)
-      if (d.nodes[k].actions.some((a) => exits.has(a.to))) exits.add(k);
+  // Traverse the reverse graph once, including cycles with a reachable exit.
+  const reverse = new Map<string, string[]>();
+  const exits = new Set<string>();
+  for (const id of visited) {
+    const edges = d.nodes[id].actions;
+    if (!edges.length) exits.add(id);
+    for (const { to } of edges) {
+      if (!reverse.has(to)) reverse.set(to, []);
+      reverse.get(to)!.push(id);
+    }
+  }
+  for (const key of exits)
+    for (const parent of reverse.get(key) ?? []) exits.add(parent);
   if (exits.size !== visited.size) throw Error("No terminal path");
   return d;
 }
