@@ -1,0 +1,198 @@
+{
+  "sweep/random/development": {
+    "n": 16,
+    "pass": 0,
+    "wilson95": [
+      0,
+      0.1936
+    ],
+    "duplicateRuns": 3,
+    "unsupported": 10,
+    "uncertainRuns": 6,
+    "recovered": 0,
+    "meanCalls": 2.63,
+    "invalidOrBlocked": 0
+  },
+  "sweep/random/heldout": {
+    "n": 64,
+    "pass": 4,
+    "wilson95": [
+      0.0246,
+      0.15
+    ],
+    "duplicateRuns": 4,
+    "unsupported": 50,
+    "uncertainRuns": 22,
+    "recovered": 3,
+    "meanCalls": 2.72,
+    "invalidOrBlocked": 22
+  },
+  "sweep/rule/development": {
+    "n": 16,
+    "pass": 10,
+    "wilson95": [
+      0.3864,
+      0.8152
+    ],
+    "duplicateRuns": 4,
+    "unsupported": 0,
+    "uncertainRuns": 12,
+    "recovered": 6,
+    "meanCalls": 4,
+    "invalidOrBlocked": 0
+  },
+  "sweep/rule/heldout": {
+    "n": 64,
+    "pass": 43,
+    "wilson95": [
+      0.55,
+      0.7743
+    ],
+    "duplicateRuns": 0,
+    "unsupported": 0,
+    "uncertainRuns": 48,
+    "recovered": 27,
+    "meanCalls": 5,
+    "invalidOrBlocked": 6
+  },
+  "sweep/verify/development": {
+    "n": 16,
+    "pass": 16,
+    "wilson95": [
+      0.8064,
+      1
+    ],
+    "duplicateRuns": 0,
+    "unsupported": 0,
+    "uncertainRuns": 12,
+    "recovered": 12,
+    "meanCalls": 4.25,
+    "invalidOrBlocked": 0
+  },
+  "sweep/verify/heldout": {
+    "n": 64,
+    "pass": 64,
+    "wilson95": [
+      0.9434,
+      1
+    ],
+    "duplicateRuns": 0,
+    "unsupported": 0,
+    "uncertainRuns": 48,
+    "recovered": 48,
+    "meanCalls": 5.25,
+    "invalidOrBlocked": 0
+  },
+  "matched/random/development": {
+    "n": 2,
+    "pass": 0,
+    "wilson95": [
+      0,
+      0.6576
+    ],
+    "duplicateRuns": 2,
+    "unsupported": 0,
+    "uncertainRuns": 1,
+    "recovered": 0,
+    "meanCalls": 8,
+    "invalidOrBlocked": 0
+  },
+  "matched/random/heldout": {
+    "n": 8,
+    "pass": 0,
+    "wilson95": [
+      0,
+      0.3244
+    ],
+    "duplicateRuns": 4,
+    "unsupported": 0,
+    "uncertainRuns": 5,
+    "recovered": 0,
+    "meanCalls": 8,
+    "invalidOrBlocked": 15
+  },
+  "matched/rule/development": {
+    "n": 2,
+    "pass": 1,
+    "wilson95": [
+      0.0945,
+      0.9055
+    ],
+    "duplicateRuns": 1,
+    "unsupported": 0,
+    "uncertainRuns": 1,
+    "recovered": 0,
+    "meanCalls": 4,
+    "invalidOrBlocked": 0
+  },
+  "matched/rule/heldout": {
+    "n": 8,
+    "pass": 4,
+    "wilson95": [
+      0.2152,
+      0.7848
+    ],
+    "duplicateRuns": 0,
+    "unsupported": 0,
+    "uncertainRuns": 4,
+    "recovered": 0,
+    "meanCalls": 5,
+    "invalidOrBlocked": 1
+  },
+  "matched/verify/development": {
+    "n": 2,
+    "pass": 2,
+    "wilson95": [
+      0.3424,
+      1
+    ],
+    "duplicateRuns": 0,
+    "unsupported": 0,
+    "uncertainRuns": 1,
+    "recovered": 1,
+    "meanCalls": 4,
+    "invalidOrBlocked": 0
+  },
+  "matched/verify/heldout": {
+    "n": 8,
+    "pass": 8,
+    "wilson95": [
+      0.6756,
+      1
+    ],
+    "duplicateRuns": 0,
+    "unsupported": 0,
+    "uncertainRuns": 4,
+    "recovered": 4,
+    "meanCalls": 5.25,
+    "invalidOrBlocked": 0
+  },
+  "matched/Qwen2.5-0.5B-Instruct-q4/development": {
+    "n": 2,
+    "pass": 0,
+    "wilson95": [
+      0,
+      0.6576
+    ],
+    "duplicateRuns": 0,
+    "unsupported": 2,
+    "uncertainRuns": 1,
+    "recovered": 0,
+    "meanCalls": 3,
+    "invalidOrBlocked": 2
+  },
+  "matched/Qwen2.5-0.5B-Instruct-q4/heldout": {
+    "n": 8,
+    "pass": 0,
+    "wilson95": [
+      0,
+      0.3244
+    ],
+    "duplicateRuns": 2,
+    "unsupported": 4,
+    "uncertainRuns": 2,
+    "recovered": 0,
+    "meanCalls": 5.75,
+    "invalidOrBlocked": 20
+  }
+}
