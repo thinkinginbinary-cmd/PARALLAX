@@ -4,6 +4,7 @@ import { Simulation, type Agent } from "./engine.js";
 const files: Record<string, string> = {
   "/": "text/html",
   "/index.html": "text/html",
+  "/poster.webp": "image/webp",
   "/play.js": "text/javascript",
   "/city.js": "text/javascript",
   "/instrument.css": "text/css",

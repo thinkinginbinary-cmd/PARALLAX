@@ -19,7 +19,7 @@ for (const file of readdirSync("experiments").sort()) {
   cases.push(baseline.recording);
 }
 mkdirSync("public", { recursive: true });
-for (const file of ["index.html", "instrument.css", "city.js"])
+for (const file of ["index.html", "instrument.css", "city.js", "poster.webp"])
   copyFileSync("web/" + file, "public/" + file);
 await build({
   entryPoints: ["web/play.js"],

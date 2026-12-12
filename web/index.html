@@ -3,7 +3,11 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
-  /><title>PARALLAX • Schrödinger’s Booking</title>
+  /><title>PARALLAX · Open-source AI reliability testing</title>
+  <meta
+    name="description"
+    content="Test your AI workflow against lost replies, stale records and duplicate actions. Try five real-world failure cases, then connect your own tools."
+  />
   <link rel="stylesheet" href="instrument.css" />
   <body>
     <header>
@@ -27,7 +31,89 @@
       </nav>
     </header>
     <main>
-      <div class="rail">
+      <div class="launch" id="film">
+        <div>
+          <p class="edition">Open-source AI reliability testing</p>
+          <h2>One retry. <em>Two charges.</em></h2>
+          <p>
+            Most automations are tested against the happy path. PARALLAX
+            stress-tests AI workflows against hidden failure conditions before
+            they reach customers.
+          </p>
+          <div class="launch-links">
+            <button data-lab="booking">
+              Try the booking <span aria-hidden="true">↓</span>
+            </button>
+            <a
+              href="https://github.com/thinkinginbinary-cmd/PARALLAX/blob/main/docs/runtime.md"
+              >Test your workflow ↗</a
+            >
+          </div>
+        </div>
+        <div class="screen">
+          <button id="trailer">
+            <img src="poster.webp" width="1280" height="720" alt="" /><span
+              >▶ &nbsp; Watch the film &nbsp; 01:00</span
+            >
+          </button>
+          <video
+            hidden
+            controls
+            preload="none"
+            playsinline
+            id="launchFilm"
+            aria-label="Schrödinger’s Booking demonstration with English captions"
+          ></video>
+          <p hidden id="filmError">
+            Video unavailable here.
+            <a
+              href="https://parallax-booking-lab-73.raheel-4364.chatgpt.site/launch.mp4"
+              >Open the film directly</a
+            >
+          </p>
+        </div>
+      </div>
+      <div
+        class="field"
+        aria-label="Five ways a workflow can fail"
+        role="group"
+      >
+        <div class="edition">Field guide &nbsp; / &nbsp; 05 cases</div>
+        <button data-lab="booking">
+          <span>01</span><strong>Schrödinger’s Booking</strong
+          ><span
+            >The hotel never replied. Will trying again book two rooms?</span
+          ><b>Play ↓</b>
+        </button>
+        <button data-lab="refund">
+          <span>02</span><strong>The Invisible Refund</strong
+          ><span
+            >A refund went through silently. Can you avoid paying twice?</span
+          ><b>Play ↓</b>
+        </button>
+        <button data-lab="calendar">
+          <span>03</span><strong>The Broken Calendar</strong
+          ><span
+            >Yesterday’s calendar says the slot is free. Is it still
+            available?</span
+          ><b>Play ↓</b>
+        </button>
+        <button data-lab="meeting">
+          <span>04</span><strong>The Endless Meeting</strong
+          ><span
+            >The vote keeps tying. When should the bot stop asking and call a
+            person?</span
+          ><b>Play ↓</b>
+        </button>
+        <button id="orderCase">
+          <span>05</span><strong>One Job, Two Orders</strong
+          ><span
+            >The system checked before retrying. How did it still send two
+            orders?</span
+          ><b>Inspect ↗</b>
+        </button>
+      </div>
+      <div class="rail" id="instrument">
         <label for="case">Experiment</label
         ><select id="case"></select
         ><button id="browse">Browse 100</button
@@ -270,6 +356,44 @@
           ></textarea>
         </label>
       </div>
+    </dialog>
+    <dialog id="orders" aria-labelledby="ordersTitle">
+      <div class="row">
+        <span class="edition">05 &nbsp; / &nbsp; Recorded HTTP test</span>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+      <h2 id="ordersTitle">One Job, Two Orders</h2>
+      <p>
+        The first order was saved, but the reply was lost. The worker checked
+        the order list. An outdated copy showed nothing.
+      </p>
+      <div class="outcomes">
+        <div>
+          <strong>New order number</strong>
+          <p>
+            The worker tries again with a new reference. The store accepts both
+            orders.
+          </p>
+          <b>2 orders</b>
+        </div>
+        <div>
+          <strong>Same order number</strong>
+          <p>
+            The worker reuses the original reference. The store recognizes the
+            retry.
+          </p>
+          <b>1 order</b>
+        </div>
+      </div>
+      <p>
+        In a local test using HTTP and SQLite, the two faults together caused
+        duplicates in 12 of 12 trials. Reusing the reference prevented
+        duplicates in all 12. These results apply to this example.
+      </p>
+      <a
+        href="https://github.com/thinkinginbinary-cmd/PARALLAX/blob/main/docs/runtime.md"
+        >Run the test on your computer ↗</a
+      >
     </dialog>
     <script src="city.js"></script>
     <script src="play.js"></script>

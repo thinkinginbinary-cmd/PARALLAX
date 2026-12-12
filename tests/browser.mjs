@@ -55,6 +55,19 @@ try {
     axe.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
   );
   assert.equal(axe.violations.length, 0);
+  assert.equal(await p.locator("#launchFilm").getAttribute("src"), null);
+  await click("#orderCase");
+  assert.match(await p.innerText("#orders"), /12 of 12/);
+  await key("Escape");
+  for (const [id, title] of [
+    ["refund", "The Invisible Refund"],
+    ["calendar", "The Broken Calendar"],
+    ["meeting", "The Endless Meeting"],
+    ["booking", "Schrödinger’s Booking"],
+  ]) {
+    await click('.field [data-lab="' + id + '"]');
+    assert.equal(await p.textContent("h1"), title);
+  }
   await click("#discover");
   await p.locator("#raceResult").waitFor({ state: "visible" });
   assert.match(await p.innerText("#raceReport"), /14 of 24/);

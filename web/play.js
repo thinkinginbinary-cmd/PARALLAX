@@ -717,3 +717,50 @@ setupCatalog(catalog, (index) => start(index));
 $("#browse").addEventListener("click", stop);
 start(0);
 import "./discovery.js";
+
+// The film is a hosting asset. Source builds never fetch video on page load.
+const film = $("#launchFilm");
+const poster = $("#trailer");
+poster.onclick = () => {
+  stop();
+  const site = "https://parallax-booking-lab-73.raheel-4364.chatgpt.site";
+  if (
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost" ||
+    location.protocol === "file:"
+  ) {
+    window.open(site + "/#watch", "_blank", "noopener");
+    return;
+  }
+  film.src = "launch.mp4";
+  film.hidden = false;
+  poster.hidden = true;
+  film.play().catch(() => {
+    if (film.error) $("#filmError").hidden = false;
+  });
+};
+film.onerror = () => {
+  $("#filmError").hidden = false;
+};
+film.onended = () => {
+  film.hidden = true;
+  poster.hidden = false;
+};
+for (const button of document.querySelectorAll("[data-lab]")) {
+  button.onclick = () => {
+    film.pause();
+    const n = library.findIndex((t) => t.experiment.id === button.dataset.lab);
+    if (n !== Number(picker.value)) start(n);
+    $("#instrument").scrollIntoView({ block: "start" });
+    picker.focus({ preventScroll: true });
+  };
+}
+$("#orderCase").onclick = () => {
+  stop();
+  film.pause();
+  $("#orders").showModal();
+};
+if (location.hash === "#watch") {
+  $("#film").scrollIntoView();
+  if (location.protocol === "https:") poster.click();
+}
