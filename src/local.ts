@@ -5,6 +5,7 @@ const files: Record<string, string> = {
   "/": "text/html",
   "/index.html": "text/html",
   "/poster.webp": "image/webp",
+  "/launch.mp4": "video/mp4",
   "/play.js": "text/javascript",
   "/city.js": "text/javascript",
   "/instrument.css": "text/css",

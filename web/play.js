@@ -723,15 +723,6 @@ const film = $("#launchFilm");
 const poster = $("#trailer");
 poster.onclick = () => {
   stop();
-  const site = "https://parallax-booking-lab-73.raheel-4364.chatgpt.site";
-  if (
-    location.hostname === "127.0.0.1" ||
-    location.hostname === "localhost" ||
-    location.protocol === "file:"
-  ) {
-    window.open(site + "/#watch", "_blank", "noopener");
-    return;
-  }
   film.src = "launch.mp4";
   film.hidden = false;
   poster.hidden = true;
