@@ -118,7 +118,7 @@ function start(index = +picker.value, initial) {
     compare = true;
   }
   $("h1").textContent = def.title;
-  document.title = def.title + " · PARALLAX";
+  document.title = def.title + " · Ghoststar";
   $(".tag").textContent =
     "EXPERIMENT " +
     String(index + 1).padStart(2, "0") +
@@ -478,7 +478,7 @@ $("#save").onclick = () => {
       { type: "application/json" },
     ),
   );
-  link.download = def.id + ".parallax.json";
+  link.download = def.id + ".ghoststar.json";
   document.body.append(link);
   link.click();
   link.remove();

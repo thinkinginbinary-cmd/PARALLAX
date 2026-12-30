@@ -1,7 +1,7 @@
-// Optional CPU-only example. Set PARALLAX_MODELS to a local model directory.
+// Optional CPU-only example. Set GHOSTSTAR_MODELS to a local model directory.
 import { pipeline, env } from "@huggingface/transformers";
 env.allowRemoteModels = false;
-const gen = await pipeline("text-generation", process.env.PARALLAX_MODELS, {
+const gen = await pipeline("text-generation", process.env.GHOSTSTAR_MODELS, {
   dtype: "q4",
   device: "cpu",
   session_options: { intraOpNumThreads: 2 },

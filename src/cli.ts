@@ -73,8 +73,8 @@ async function main() {
     const entries = library().filter(
       (d) => split === "all" || split === d.split,
     );
-    if (commercial && process.env.PARALLAX_PAID_BATCH !== "approved")
-      throw Error("Paid batch requires explicit PARALLAX_PAID_BATCH=approved");
+    if (commercial && process.env.GHOSTSTAR_PAID_BATCH !== "approved")
+      throw Error("Paid batch requires explicit GHOSTSTAR_PAID_BATCH=approved");
     const rows = await batch(entries, {
       model: spec.startsWith("file:")
         ? "custom/" + spec.split("/").at(-1)
@@ -152,7 +152,7 @@ async function main() {
       const addr = app.address();
       if (addr && typeof addr !== "string")
         console.log(
-          "PARALLAX http://127.0.0.1:" +
+          "Ghoststar http://127.0.0.1:" +
             addr.port +
             " · " +
             limit +
@@ -204,7 +204,7 @@ async function main() {
   }
   if (!path || !["run", "compare", "check", "replay"].includes(cmd)) {
     console.log(
-      "parallax catalog | batch dir agent split seeds [stable|timed] | discover id file:agent dir seed\nparallax run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nparallax replay tape.json\nparallax serve agent [call-budget]\nparallax bench folder agent [trials]\nparallax keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
+      "ghoststar catalog | batch dir agent split seeds [stable|timed] | discover id file:agent dir seed\nghoststar run|check|compare definition.yaml [train|first|file:agent.mjs|openai:model|anthropic:model ...]\nghoststar replay tape.json\nghoststar serve agent [call-budget]\nghoststar bench folder agent [trials]\nghoststar keygen prefix | sign tape.json prefix.key | verify signed.json prefix.pub",
     );
     if (cmd !== "--help") process.exitCode = 2;
     return;
@@ -218,7 +218,7 @@ async function main() {
     return;
   }
   const d = load(raw),
-    seed = Number(process.env.PARALLAX_SEED ?? 0);
+    seed = Number(process.env.GHOSTSTAR_SEED ?? 0);
   if (!agents.length) agents.push("train");
   if (cmd !== "compare" && agents.length !== 1)
     throw Error("Use compare for multiple agents");

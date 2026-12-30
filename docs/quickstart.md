@@ -50,12 +50,12 @@ node dist/cli.js batch runs/timed first development 12 timed
 
 Arguments are the output directory, agent, split (train, development, heldout or all), comma-separated uint32 seeds and mode. Use an empty directory per batch. Both JSONL and CSV are written per selected split. Nested CSV values are encoded as JSON. A stable export omits elapsed wall time. Simulated seconds remain. Byte-identical reruns require a deterministic agent, the same repository revision and the same seeds. A timed run includes real elapsed milliseconds. Exit 2 indicates an error or an unfinished trajectory. Check the output summary and retain all rows in the denominator. A policy that terminates but fails a world gets a recorded miss. Use check for a CI gate on a single task.
 
-Use file:relative/path.mjs for a trusted stateless agent. Custom modules can access the filesystem. For provider runs use an explicit model identifier. Paid batch execution requires the environment variable PARALLAX_PAID_BATCH set to approved in addition to provider credentials. Never set it for these examples. A batch can issue up to 12 model requests per task and seed. Provider-reported usage is recorded when present. Monetary cost remains null unless explicitly returned as USD.
+Use file:relative/path.mjs for a trusted stateless agent. Custom modules can access the filesystem. For provider runs use an explicit model identifier. Paid batch execution requires the environment variable GHOSTSTAR_PAID_BATCH set to approved in addition to provider credentials. Never set it for these examples. A batch can issue up to 12 model requests per task and seed. Provider-reported usage is recorded when present. Monetary cost remains null unless explicitly returned as USD.
 
 ## Reproduce and fix a failure
 
 ```sh
-export PARALLAX_SDK=dist/index.js
+export GHOSTSTAR_SDK=dist/index.js
 node dist/cli.js discover booking file:examples/optimistic.mjs runs/finding 42
 node dist/cli.js replay runs/finding/failure.json
 node dist/cli.js replay runs/finding/repair.json
@@ -67,7 +67,7 @@ AGENT=examples/optimistic.mjs node --test runs/finding/regression.test.mjs
 AGENT=examples/resilient.mjs node --test runs/finding/regression.test.mjs
 ```
 
-The test imports the package by name. Inside a source checkout set `PARALLAX_SDK=dist/index.js` if the runtime does not support package self-reference. For output outside a checkout set PARALLAX_SDK to the absolute dist/index.js path or install the tarball alongside the generated test.
+The test imports the package by name. Inside a source checkout set `GHOSTSTAR_SDK=dist/index.js` if the runtime does not support package self-reference. For output outside a checkout set GHOSTSTAR_SDK to the absolute dist/index.js path or install the tarball alongside the generated test.
 
 The control first checks hotel status. With a stale result, the optimistic agent assumes success. The corrected one requests a current revision and reserves only the missing room. Seed 42 samples four mutations, retains stale alone, then removes operations and unreachable states while preserving a failing outcome and a passing path. The reduced graph has five states. Its repair forks at checkpoint 1. Import failure.json and repair.json into the same browser session to compare the two. The repair is computed by graph search with full knowledge. It is not an AI decision.
 

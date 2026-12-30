@@ -21,7 +21,7 @@ configs:
     path: counterfactual.jsonl
 ---
 
-# PARALLAX Tool Trials v1
+# Ghoststar Tool Trials v1
 
 283 synthetic trajectories, MIT. No user prompts, raw model text, credentials or real side effects. No weights are included. Model licensing remains separate. Use for regression, behavior analysis and failure reproduction. Failing traces are negative examples. No training split is provided.
 

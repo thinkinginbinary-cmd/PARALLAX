@@ -1,5 +1,5 @@
 {
-  "name": "parallax-lab",
+  "name": "ghoststar",
   "version": "0.5.0",
   "description": "Record agent tools, replay API failures and test recovery against application invariants",
   "main": "./dist/index.js",
@@ -50,7 +50,8 @@
   },
   "types": "./dist/index.d.ts",
   "bin": {
-    "parallax": "./dist/cli.js"
+    "ghoststar": "./dist/cli.js",
+    "ghoststar-js": "./dist/cli.js"
   },
   "files": [
     "dist",

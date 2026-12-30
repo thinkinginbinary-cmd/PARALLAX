@@ -2,7 +2,7 @@
 
 ## Scope
 
-PARALLAX runs in the Node process that imports it. The recorder executes live functions and permitted requests. Replay constructs separate offline adapters with no production transport, no fallback and no runtime switch to recording. Unmatched operations throw. Replay never executes the original tool or calls global fetch. In the demo, replay runs after server shutdown and targets an inert origin. Tests replace global fetch with a rejecting spy and verify zero calls.
+Ghoststar runs in the Node process that imports it. The recorder executes live functions and permitted requests. Replay constructs separate offline adapters with no production transport, no fallback and no runtime switch to recording. Unmatched operations throw. Replay never executes the original tool or calls global fetch. In the demo, replay runs after server shutdown and targets an inert origin. Tests replace global fetch with a rejecting spy and verify zero calls.
 
 This guarantee covers **only the injected adapters**. It does not isolate arbitrary JavaScript. An agent, custom sandbox, model adapter or imported dependency can open a socket, read files or access environment credentials independently. Use a trusted local harness, remove production credentials and enforce network isolation at the OS or container boundary if a whole-process guarantee is needed. Do not execute untrusted modules. A saved trace is data. Review any generated harness or test as code before executing it.
 

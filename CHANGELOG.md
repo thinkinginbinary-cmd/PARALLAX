@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Renamed PARALLAX to Ghoststar. Existing recordings remain readable.
+
 ## 0.5.0 — Runtime integration (unreleased)
 
 - Add explicit local capture and isolated replay of wrapped tools, scoped JSON HTTP and MCP interactions. Version and redact portable runtime traces.

@@ -2,7 +2,7 @@
 
 This is a source review of documented capabilities, not a performance comparison or an exhaustive feature audit.
 
-| Project | Documented overlap | Design implication for PARALLAX |
+| Project | Documented overlap | Design implication for Ghoststar |
 |---|---|---|
 | [LangSmith](https://docs.langchain.com/langsmith/evaluation-types) | Dataset-based offline experiments and evaluation of application runs | Keep version IDs and per-case changes. Leave trace hosting and general observability to dedicated platforms. |
 | [AgentVCR](https://github.com/Victorchatter/AgentVCR) | Proxy capture of model and MCP interactions, offline playback and tool matching by argument hash | Recording and replay already exist. Explicit dependency injection gives this SDK a narrower boundary and an obvious place to substitute a local business contract. |

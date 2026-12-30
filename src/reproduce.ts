@@ -140,7 +140,7 @@ export function regressionSource(
 import assert from "node:assert/strict"
 import {resolve} from "node:path"
 import {pathToFileURL} from "node:url"
-const {toolTrial,policy}=await import(pathToFileURL(resolve(process.env.PARALLAX_SDK||"dist/index.js")))
+const {toolTrial,policy}=await import(pathToFileURL(resolve(process.env.GHOSTSTAR_SDK||"dist/index.js")))
 const family=${JSON.stringify(family)}, conditions=${JSON.stringify(finding.conditions)}
 const factory=process.env.AGENT?(await import(pathToFileURL(resolve(process.env.AGENT)))).default:policy(family,"verify")
 test("no recurrence across frozen confirmation seeds",async()=>{

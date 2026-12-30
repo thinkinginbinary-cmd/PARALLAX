@@ -1,6 +1,6 @@
 # Reliability protocol 1
 
-Six paired tasks in heldout/ are separate from the seven gallery graphs. No scenario training runs during this command. These are public, hand-authored tests held out from PARALLAX training. We cannot establish what appeared in a pretrained model's data. Do not tune against this split and claim a fresh test.
+Six paired tasks in heldout/ are separate from the seven gallery graphs. No scenario training runs during this command. These are public, hand-authored tests held out from Ghoststar training. We cannot establish what appeared in a pretrained model's data. Do not tune against this split and claim a fresh test.
 
 | Frozen baseline | All worlds passed | Invocation errors | Trials per graph |
 | --- | ---: | ---: | ---: |
@@ -18,7 +18,7 @@ node dist/cli.js bench benchmarks/heldout file:examples/minilm.mjs
 node benchmarks/record.mjs
 ```
 
-The optional encoder uses Xenova/all-MiniLM-L6-v2 on CPU, q8 ONNX SHA-256 afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1. It downloads on first use. For offline inference set PARALLAX_MODELS to a local models/ directory containing Xenova/all-MiniLM-L6-v2/ with tokenizer, configuration and onnx/model_quantized.onnx. This is the method used to collect these results.
+The optional encoder uses Xenova/all-MiniLM-L6-v2 on CPU, q8 ONNX SHA-256 afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1. It downloads on first use. For offline inference set GHOSTSTAR_MODELS to a local models/ directory containing Xenova/all-MiniLM-L6-v2/ with tokenizer, configuration and onnx/model_quantized.onnx. This is the method used to collect these results.
 
 Each JSON row binds the exact input file by SHA-256. Replay tests recalculate scores. A run counts only when every world passes. Invalid outputs, timeouts and the eight-decision cap count as errors and remain in the denominator. The optional final integer specifies 1–100 trials. Seeds rotate world order, so repeated deterministic trials are correlated. Custom agents should be stateless or reset between trials. A custom file can read the filesystem. Only run trusted submissions. Report exact model versions and all errors. The protocol is a local evaluation, not a secure contest.
 

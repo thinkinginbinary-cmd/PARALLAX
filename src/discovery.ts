@@ -146,7 +146,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const {Simulation,evaluate}=await import(process.env.PARALLAX_SDK?pathToFileURL(resolve(process.env.PARALLAX_SDK)).href:'parallax-lab')
+const {Simulation,evaluate}=await import(process.env.GHOSTSTAR_SDK?pathToFileURL(resolve(process.env.GHOSTSTAR_SDK)).href:'ghoststar')
 const read=name=>JSON.parse(readFileSync(new URL(name+'.json',import.meta.url),'utf8'))
 test('counterexample and repair replay',()=>{
  assert.equal(Simulation.replay(read('failure')).metrics().robust,false)
@@ -225,7 +225,7 @@ import {readFileSync} from "node:fs"
 import {resolve} from "node:path"
 import {pathToFileURL} from "node:url"
 const from=p=>import(pathToFileURL(resolve(p)))
-const {evaluate,Simulation}=await from(process.env.PARALLAX_SDK||"dist/index.js")
+const {evaluate,Simulation}=await from(process.env.GHOSTSTAR_SDK||"dist/index.js")
 const report=JSON.parse(readFileSync(new URL("report.json",import.meta.url)))
 test("recordings reproduce the problem and the repair",()=>{
  assert.equal(Simulation.replay(report.example.recording).metrics().robust,false)

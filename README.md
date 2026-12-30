@@ -1,8 +1,10 @@
-# PARALLAX
+# Ghoststar
+
+[Python version](https://github.com/thinkinginbinary-cmd/AgentBlackBox)
 
 **Open-source AI reliability testing for workflows that book, pay, schedule and ship.**
 
-A hotel booking times out. Retrying could leave the guest with two rooms and a **$360 charge**. Assuming it worked could leave them with no room at all. PARALLAX lets you test both possibilities before a customer finds out.
+A hotel booking times out. Retrying could leave the guest with two rooms and a **$360 charge**. Assuming it worked could leave them with no room at all. Ghoststar lets you test both possibilities before a customer finds out.
 
 [Watch the 60-second film](https://parallax-7cj.pages.dev/#watch) · [Try the playground](https://parallax-7cj.pages.dev/) · [Five-minute integration](docs/runtime.md) · [Run locally](#run-it-locally)
 
@@ -25,7 +27,7 @@ A worker places one order through HTTP. SQLite commits it, but the response is l
 | Stale second read alone | No retry needed | No retry needed |
 | Both together | Two orders | One order |
 
-The worker and server [run independently](examples/fulfillment/server.mjs). PARALLAX wraps their actual JSON client and tool function. An isolated SQLite handler supplies the business semantics for alternative executions. No experiment graph is required.
+The worker and server [run independently](examples/fulfillment/server.mjs). Ghoststar wraps their actual JSON client and tool function. An isolated SQLite handler supplies the business semantics for alternative executions. No experiment graph is required.
 
 ## Run it locally
 
@@ -63,7 +65,7 @@ The original graph engine, PARALLAX-100, recorded experiments and tool studies r
 
 [Run failure discovery in your browser](https://parallax-7cj.pages.dev/#discovery) · [Five-minute setup](docs/quickstart.md) · [Study and limitations](docs/tool-trials.md)
 
-A dispatch times out. A second courier delivers the parcel before the first agent retries. **Which conditions caused a duplicate?** PARALLAX runs matched trials, removes unnecessary disruptions and generates a regression test for the correction.
+A dispatch times out. A second courier delivers the parcel before the first agent retries. **Which conditions caused a duplicate?** Ghoststar runs matched trials, removes unnecessary disruptions and generates a regression test for the correction.
 
 | Turn | Retry from memory | Verify before retrying |
 |---|---|---|
@@ -93,7 +95,7 @@ A hotel booking times out. In one world the hotel took the money. In the other t
 
 ![Captured booking experiment showing a failed retry followed by verification and recovery](docs/media/booking.gif)
 
-A trace debugger can show the run you observed. PARALLAX lets you author the other histories consistent with that observation, apply one action to all of them, and check a separate assertion in every world. A result of 1/2 is a counterexample to the policy.
+A trace debugger can show the run you observed. Ghoststar lets you author the other histories consistent with that observation, apply one action to all of them, and check a separate assertion in every world. A result of 1/2 is a counterexample to the policy.
 
 ## PARALLAX-100
 
@@ -112,7 +114,7 @@ Use **Browse 100** in the playground to filter the catalog. The 100 finite-state
 | Memory failures | 13 |
 | Tool reliability | 11 |
 
-**Find a counterexample.** At seed 42, the booking agent succeeds under normal conditions but closes a reservation on a stale read. PARALLAX isolates that fault and generates a five-state case with a passing alternative. [Run the red and green tests](docs/quickstart.md#reproduce-and-fix-a-failure).
+**Find a counterexample.** At seed 42, the booking agent succeeds under normal conditions but closes a reservation on a stale read. Ghoststar isolates that fault and generates a five-state case with a passing alternative. [Run the red and green tests](docs/quickstart.md#reproduce-and-fix-a-failure).
 
 ## Run locally
 
@@ -199,3 +201,7 @@ The TypeScript engine runs independently of the browser. The browser uses bundle
 The educational benchmarks measure declared outcomes in finite-state graphs and synthetic tool protocols. A designer supplies the possible histories, available actions and pass conditions. A successful run only covers those cases. A live model can choose different actions on another invocation. There is no public model ranking or inferred production incident data.
 
 [MIT](LICENSE) · Contributions welcome, especially experiments with a convincing wrong answer.
+
+## Migrating from PARALLAX
+
+Install the new local tarball and change imports from `parallax-lab` to `ghoststar`. Replace `parallax` with `ghoststar` or `ghoststar-js` and rename `PARALLAX_` environment variables to `GHOSTSTAR_`. Existing recordings still load. New downloads use `.ghoststar.json`.
