@@ -120,7 +120,7 @@ try {
   const pending = p.waitForEvent("download");
   await click("#save");
   const dl = await pending;
-  assert.equal(dl.suggestedFilename(), "booking.parallax.json");
+  assert.equal(dl.suggestedFilename(), "booking.ghoststar.json");
   const json = await p.inputValue("#json");
   assert.equal(json, await p.evaluate(() => window.saved.text()));
   if (process.env.CI) assert.equal(await dl.failure(), null);

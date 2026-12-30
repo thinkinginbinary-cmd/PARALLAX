@@ -1,7 +1,7 @@
 // Optional CPU inference. Install @huggingface/transformers@3.8.1 separately.
 import { pipeline, env } from "@huggingface/transformers";
-if (process.env.PARALLAX_MODELS) {
-  env.localModelPath = process.env.PARALLAX_MODELS;
+if (process.env.GHOSTSTAR_MODELS) {
+  env.localModelPath = process.env.GHOSTSTAR_MODELS;
   env.allowRemoteModels = false;
 }
 const encode = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", {

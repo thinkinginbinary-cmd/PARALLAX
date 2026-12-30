@@ -1,4 +1,4 @@
-# PARALLAX roadmap
+# Ghoststar roadmap
 
 ## Implemented toward 0.5.0
 

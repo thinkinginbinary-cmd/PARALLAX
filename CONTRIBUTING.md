@@ -1,4 +1,4 @@
-# Contributing to PARALLAX
+# Contributing to Ghoststar
 
 Start with a small counterexample. What two histories could produce the same observation? Which decision would be wrong in one history, and how could an agent tell?
 

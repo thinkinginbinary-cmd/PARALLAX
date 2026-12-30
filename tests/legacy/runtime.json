@@ -1,0 +1,27 @@
+{
+  "format": "parallax.runtime.v1",
+  "versions": {
+    "agent": "app",
+    "prompt": "p1",
+    "model": "local",
+    "tools": "v1"
+  },
+  "events": [
+    {
+      "id": 1,
+      "parent": null,
+      "kind": "tool",
+      "name": "double",
+      "schema": {},
+      "args": {
+        "n": 3
+      },
+      "result": {
+        "n": 6
+      },
+      "error": null,
+      "latencyMs": 0.13529999999997244,
+      "completed": 1
+    }
+  ]
+}

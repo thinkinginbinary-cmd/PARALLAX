@@ -2,12 +2,12 @@
 
 ## Install from source
 
-Run `npm ci && npm run build` in the repository with Node 22+. The build emits TypeScript declarations and ESM in dist plus an offline site in public. Open public/index.html. To consume a local build from another Node project, run `npm pack` in PARALLAX and install the generated tarball with npm. Import from `parallax-lab` after that install. No registry release is required.
+Run `npm ci && npm run build` in the repository with Node 22+. The build emits TypeScript declarations and ESM in dist plus an offline site in public. Open public/index.html. To consume a local build from another Node project, run `npm pack` in Ghoststar and install the generated tarball with npm. Import from `ghoststar` after that install. No registry release is required.
 
 ## Operate the simulation
 
 ```ts
-import {Simulation, load, type Agent, evaluate} from 'parallax-lab'
+import {Simulation, load, type Agent, evaluate} from 'ghoststar'
 import {readFileSync} from 'node:fs'
 
 const d = load(readFileSync('experiments/booking.yaml','utf8'))
@@ -35,7 +35,7 @@ An agent receives a detached View with task, prompt, elapsed time, world observa
 node dist/cli.js --help
 node dist/cli.js run experiments/booking.yaml file:examples/agent.mjs > run.json
 node dist/cli.js replay run.json
-PARALLAX_SEED=1 node dist/cli.js compare experiments/refund.yaml first train
+GHOSTSTAR_SEED=1 node dist/cli.js compare experiments/refund.yaml first train
 node dist/cli.js check experiments/meeting.json train
 ```
 
@@ -85,9 +85,9 @@ Run `node dist/cli.js serve file:examples/agent.mjs 12` and visit the printed UR
 Run the following in a private working directory with the CLI installed. Store private keys outside the repository. Key files are unencrypted. Distribute the public key independently.
 
 ```sh
-parallax keygen signer
-parallax sign run.json signer.key > signed.json
-parallax verify signed.json signer.pub
+ghoststar keygen signer
+ghoststar sign run.json signer.key > signed.json
+ghoststar verify signed.json signer.pub
 ```
 
 The browser prompts for the public key value when loading a signed file. Verification covers the original tape, including the graph and agent label. It cannot prove that a named model actually generated the decisions. Edited branches and exports are unsigned until explicitly signed again.

@@ -52,7 +52,7 @@ offline.assertConsumed()
 
 For an existing app, wrap an object-input tool with `rec.tool(name, schema, existingFunction)`. Bind methods that use this. Inject `rec.fetch` in place of fetch for authorized JSON requests. Both wrappers are async. Use stable public operation names, schema field names and version tags. The same wrapped tool can call the injected HTTP client. Nested calls retain parent IDs.
 
-For a different project, build the checkout, run `npm pack --ignore-scripts`, then install the resulting local tarball in the target project with `npm install /absolute/path/parallax-lab-0.5.0.tgz`. Import from `parallax-lab`. The release has not been published to npm.
+For a different project, build the checkout, run `npm pack --ignore-scripts`, then install the resulting local tarball in the target project with `npm install /absolute/path/ghoststar-0.5.0.tgz`. Import from `ghoststar`. The release has not been published to npm.
 
 ## 3. Discover and replay an application failure
 
@@ -79,7 +79,7 @@ Use `discoverRuntime(trace, variant, { candidates, seed, trials, threshold })` f
 For a prompt or tool revision, change the actual implementation selected by run and update its version tags. A tag alone cannot change a decision. Freeze before editing the agent, then compare without having to import the prior implementation.
 
 ```js
-import { freezeRuntime, compareFrozen } from 'parallax-lab'
+import { freezeRuntime, compareFrozen } from 'ghoststar'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 // Before editing, use the same plans for clean and disrupted trials.

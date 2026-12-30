@@ -3,12 +3,19 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
-const folder = mkdtempSync(join(tmpdir(), "parallax-install-"));
+const folder = mkdtempSync(join(tmpdir(), "ghoststar-install-"));
 try {
   const [pack] = JSON.parse(
     execFileSync(
-      "npm",
-      ["pack", "--ignore-scripts", "--json", "--pack-destination", folder],
+      process.execPath,
+      [
+        process.env.npm_execpath,
+        "pack",
+        "--ignore-scripts",
+        "--json",
+        "--pack-destination",
+        folder,
+      ],
       { encoding: "utf8" },
     ),
   );
@@ -21,26 +28,37 @@ try {
   );
   const run = (cmd, args) =>
     execFileSync(cmd, args, { cwd: folder, encoding: "utf8" });
-  run("npm", [
+  run(process.execPath, [
+    process.env.npm_execpath,
     "install",
     "--ignore-scripts",
     "--no-fund",
     "--no-audit",
     "./" + pack.filename,
   ]);
-  const cli = join(folder, "node_modules/.bin/parallax");
-  const report = JSON.parse(
-    run(cli, [
+  for (const command of ["ghoststar", "ghoststar-js"]) {
+    const cli = "node_modules/.bin/" + command;
+    const args = [
       "check",
-      "node_modules/parallax-lab/experiments/booking.yaml",
+      "node_modules/ghoststar/experiments/booking.yaml",
       "train",
-    ]),
-  );
-  assert.equal(report.robust, true);
+    ];
+    const output =
+      process.platform === "win32"
+        ? run("cmd.exe", [
+            "/d",
+            "/c",
+            cli.replaceAll("/", "\\") + ".cmd",
+            ...args,
+          ])
+        : run("./" + cli, args);
+    assert.equal(JSON.parse(output).robust, true);
+    console.log(command, "booking check passed");
+  }
   run("node", [
     "--input-type=module",
     "-e",
-    `import {Simulation,keys,recordRuntime,replayRuntime} from 'parallax-lab'
+    `import {Simulation,keys,recordRuntime,replayRuntime} from 'ghoststar'
     import assert from 'node:assert/strict'
     await keys()
     const rec=recordRuntime({versions:{agent:'app',model:'local',prompt:'p1',tools:'v1'},fields:['n']})
@@ -50,10 +68,7 @@ try {
     player.assertConsumed()`,
   ]);
   const version = JSON.parse(
-    readFileSync(
-      join(folder, "node_modules/parallax-lab/package.json"),
-      "utf8",
-    ),
+    readFileSync(join(folder, "node_modules/ghoststar/package.json"), "utf8"),
   ).version;
   console.log(
     "Clean SDK and CLI installation passed",

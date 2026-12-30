@@ -45,4 +45,4 @@ No timestamps or measured execution durations are included in stable mode. Null 
 
 ## Regeneration
 
-From the matching PARALLAX source version, install dependencies and build. Run `node dist/cli.js batch runs/reference first all 0 stable`. The first-action baseline includes one nonterminating loop stopped at the decision budget, so the command exits 2 after saving all rows. Inspect its summary and compare the three JSONL files. CSV exports use JSON for nested fields. These local policy trials measure the simulator and a deliberately weak baseline, not AI intelligence.
+From the matching Ghoststar source version, install dependencies and build. Run `node dist/cli.js batch runs/reference first all 0 stable`. The first-action baseline includes one nonterminating loop stopped at the decision budget, so the command exits 2 after saving all rows. Inspect its summary and compare the three JSONL files. CSV exports use JSON for nested fields. These local policy trials measure the simulator and a deliberately weak baseline, not AI intelligence.

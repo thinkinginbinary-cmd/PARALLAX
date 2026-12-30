@@ -134,7 +134,7 @@ test("seeded search minimizes an actual stale-view regression and generates a re
         ...process.env,
         NODE_TEST_CONTEXT: undefined,
         AGENT: "examples/" + name + ".mjs",
-        PARALLAX_SDK: resolve("dist/index.js"),
+        GHOSTSTAR_SDK: resolve("dist/index.js"),
       },
       encoding: "utf8",
     });

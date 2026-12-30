@@ -34,7 +34,7 @@ Intervals describe episode-level binomial uncertainty under independence. Shared
 For a fresh optional CPU run, install `@huggingface/transformers@3.8.1` alongside a copy of [qwen-tools.mjs](../examples/qwen-tools.mjs) outside the checkout. Use the model directory from onnx-community/Qwen2.5-0.5B-Instruct with config.json, generation_config.json, tokenizer.json, tokenizer_config.json and onnx/model_q4.onnx. Verify the files against [the run manifest](../research/model.sha256). The adapter disables remote downloads, uses two CPU threads, greedy generation and up to 32 new tokens per call. The first flat JSON object is parsed. Malformed answers consume a turn.
 
 ```sh
-PARALLAX_MODELS=/absolute/path/to/model node benchmarks/tools.mjs runs/fresh /absolute/path/to/qwen-tools.mjs Qwen2.5-0.5B-Instruct-q4
+GHOSTSTAR_MODELS=/absolute/path/to/model node benchmarks/tools.mjs runs/fresh /absolute/path/to/qwen-tools.mjs Qwen2.5-0.5B-Instruct-q4
 ```
 
 The output live.jsonl records normalized actions. Runtime variation may change outputs. Model weights are neither shipped nor needed to replay the published rows.
